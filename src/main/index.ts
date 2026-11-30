@@ -9,6 +9,7 @@ import { fromHex } from './logitech/profile'
 import { handleSignals, relaunch, watchForUpgrade } from './lifecycle'
 import { Updater } from './updater'
 import * as firmware from './firmware'
+import { StatusFile, buildStatus, statusPath } from './status'
 
 const demo = process.argv.includes('--demo') || process.env.HUBLESS_DEMO === '1'
 /** Dev-only screenshot mode; ignored by the installed app. */
@@ -43,9 +44,20 @@ function restart(execPath?: string) {
 }
 
 const tray = new TrayController(iconPath(), showWindow, quit)
+// Status for desktop bars (Omarchy widget, waybar...). Not in demo or screenshot runs: those devices aren't real.
+const statusFile = demo || SHOTS ? null : new StatusFile(statusPath(app.getPath('userData')))
+let readyVersion: string | null = null // a downloaded update waiting for a restart
+function publishStatus() {
+  if (!statusFile) return
+  statusFile.update(buildStatus(manager.snapshot(), app.getVersion(), readyVersion))
+}
+process.on('exit', () => statusFile?.remove())
 let notifiedUpdate = ''
 const updater = new Updater((s) => {
   win?.webContents.send('hubless:update', s)
+  readyVersion = s.state === 'ready' || s.state === 'installing' ? s.version : null
+  publishStatus()
+  tray.setUpdate(readyVersion)
   // Only worth a notification when the user has to do something (installs that ask for a password).
   if (s.state === 'ready' && s.needsPassword && notifiedUpdate !== s.version && Notification.isSupported()) {
     notifiedUpdate = s.version
@@ -357,6 +369,7 @@ manager.on('buttons', (id: string, mask: number) => win?.webContents.send('huble
 manager.on('changed', (snap) => {
   win?.webContents.send('hubless:changed', snap)
   tray.update(snap)
+  publishStatus()
 })
 
 if (!SHOTS && !app.requestSingleInstanceLock()) app.exit(0)

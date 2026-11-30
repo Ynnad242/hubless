@@ -81,6 +81,24 @@ simply replaces its own file.
 Your settings, device list, photos and backups are kept, and so are the settings stored in your devices. You can see
 your version, check for updates or turn **Update automatically** off in ⚙ Settings → Updates.
 
+### Battery in your bar
+
+While Hubless runs (also when it's closed to the tray), its tray icon shows the Hubless version and each device's
+battery when you hover over it or open its menu. That works on any desktop with a tray.
+
+**Omarchy:** a bar widget shows your wireless mouse's battery next to a mouse icon; click it for the Hubless version
+and every connected device with its battery, right-click to open Hubless. To add it:
+
+```bash
+cp -r integrations/omarchy/ynnad.hubless ~/.config/omarchy/plugins/
+omarchy bar put ynnad.hubless --before omarchy.agents
+```
+
+**Other bars** (waybar, polybar, eww, ...) can read `$XDG_RUNTIME_DIR/hubless/status.json`: the version, a waiting
+update, and for each device its name, kind, connection, `wireless`, `battery` (0–100 or `null`) and `charging`. It is
+rewritten when something changes and at least every 30 seconds (`updatedAt`), and removed when Hubless quits. For
+example, the first battery for waybar: `jq -r '.devices[] | select(.battery) | "\(.battery)%"' "$XDG_RUNTIME_DIR/hubless/status.json" | head -1`.
+
 ### Uninstalling
 
 `sudo pacman -R hubless`, `sudo apt remove hubless` or `sudo dnf remove hubless` (AppImage: delete the file). This

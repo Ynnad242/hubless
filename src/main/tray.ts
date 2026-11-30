@@ -43,6 +43,8 @@ function setAutostart(on: boolean) {
 export class TrayController {
   private tray: Tray | null = null
   private warned = new Set<string>()
+  private snap: AppSnapshot | null = null
+  private updateVersion: string | null = null
 
   constructor(private icon: string, private show: () => void, private quit: () => void) {}
 
@@ -62,24 +64,38 @@ export class TrayController {
     return !!this.tray
   }
 
-  update(snap: AppSnapshot | null) {
-    if (snap) this.checkBatteries(snap)
+  /** a downloaded update waiting for a restart, shown in the menu and tooltip */
+  setUpdate(version: string | null) {
+    if (version === this.updateVersion) return
+    this.updateVersion = version
+    this.update(this.snap, false)
+  }
+
+  update(snap: AppSnapshot | null, check = true) {
+    this.snap = snap
+    if (snap && check) this.checkBatteries(snap)
     if (!this.tray) return
     const devices = snap?.devices.filter((d) => d.status === 'ready' || d.status === 'asleep') ?? []
     const lines = devices.map((d) => ({
       label: `${d.name}${d.battery ? ` · ${d.battery.percent}%${d.battery.charging ? ' ⚡' : ''}` : ''}${d.status === 'asleep' ? ' · asleep' : ''}`,
       enabled: false
     }))
+    const title = `Hubless ${app.getVersion()}${this.updateVersion ? ` · ${this.updateVersion} ready` : ''}`
     this.tray.setContextMenu(
       Menu.buildFromTemplate([
+        { label: title, enabled: false },
+        { type: 'separator' },
         ...(lines.length ? lines : [{ label: 'No devices connected', enabled: false }]),
         { type: 'separator' },
         { label: 'Open Hubless', click: this.show },
         { label: 'Quit', click: this.quit }
       ])
     )
-    const low = devices.filter((d) => d.battery && d.battery.percent <= loadSettings().lowBattery && !d.battery.charging)
-    this.tray.setToolTip(low.length ? `Hubless · ${low.map((d) => `${d.name} ${d.battery!.percent}%`).join(', ')}` : 'Hubless')
+    // Hovering the icon is the quick look on every desktop (Windows and macOS show only this): the version and every
+    // device with a battery. Tooltips are capped (127 characters on Windows), so long lists are cut short.
+    const withBattery = devices.filter((d) => d.battery)
+    const tip = [title, ...withBattery.map((d) => `${d.name} ${d.battery!.percent}%${d.battery!.charging ? ' charging' : ''}`)].join('\n')
+    this.tray.setToolTip(tip.length > 127 ? `${tip.slice(0, 126)}…` : tip)
   }
 
   private checkBatteries(snap: AppSnapshot) {

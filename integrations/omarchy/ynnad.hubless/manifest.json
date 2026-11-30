@@ -1,0 +1,29 @@
+{
+  "schemaVersion": 1,
+  "id": "ynnad.hubless",
+  "name": "Hubless",
+  "version": "0.1.0",
+  "author": "ynnad",
+  "license": "MIT",
+  "description": "Battery of your wireless mouse in the bar, and a panel with the Hubless version and every connected device.",
+  "kinds": ["bar-widget"],
+  "activation": "on-demand",
+  "entryPoints": {
+    "barWidget": "Panel.qml"
+  },
+  "homepage": "https://github.com/Ynnad242/hubless",
+  "barWidget": {
+    "displayName": "Hubless",
+    "description": "Shows your wireless mouse's battery. Click for every device Hubless sees and the Hubless version; right-click to open Hubless.",
+    "category": "System",
+    "aliases": ["hubless", "mouse", "battery", "peripherals"],
+    "allowMultiple": false,
+    "defaultSection": "right",
+    "defaults": {
+      "showPercent": true
+    },
+    "schema": [
+      { "key": "showPercent", "type": "boolean", "label": "Show battery percentage in the bar", "defaultValue": true }
+    ]
+  }
+}
