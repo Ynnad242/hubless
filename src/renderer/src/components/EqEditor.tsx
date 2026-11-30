@@ -99,13 +99,13 @@ export function EqEditor({ bands, onChange, readOnly }: { bands: EqBand[]; onCha
 
       {!readOnly && (
         <div className="space-y-2">
-          <div className="flex items-center gap-1.5">
+          <div className="flex items-center gap-2">
             {bands.map((_, i) => (
               <button
                 key={i}
                 type="button"
                 onClick={() => setSel(i)}
-                className={cn('flex h-8 items-center gap-1.5 rounded-md border px-2.5 text-xs font-semibold', i === sel ? 'border-primary/60 bg-primary/10' : 'bg-surface-2')}
+                className={cn('flex h-8 items-center gap-1 rounded-md border px-2 text-xs font-semibold', i === sel ? 'border-primary/60 bg-primary/10' : 'bg-surface-2')}
               >
                 <span className="size-2 rounded-full" style={{ background: COLORS[i] }} /> Band {i + 1}
               </button>
@@ -125,7 +125,7 @@ export function EqEditor({ bands, onChange, readOnly }: { bands: EqBand[]; onCha
             )}
           </div>
           {b && (
-            <div className="flex flex-wrap items-end gap-3 rounded-lg bg-surface p-3">
+            <div className="flex flex-wrap items-end gap-group rounded-lg bg-surface p-4">
               <Field label="Type">
                 <Select value={b.type} onValueChange={(v) => set(sel, { type: v as EqBand['type'] })}>
                   <SelectTrigger size="sm" className="w-32">
@@ -165,8 +165,8 @@ export function EqEditor({ bands, onChange, readOnly }: { bands: EqBand[]; onCha
 
 function Field({ label, children }: { label: string; children: React.ReactNode }) {
   return (
-    <label className="space-y-1">
-      <span className="caption block">{label}</span>
+    <label className="flex flex-col gap-item">
+      <span className="text-sm">{label}</span>
       {children}
     </label>
   )

@@ -146,7 +146,7 @@ export class RazerTransport {
       if (last === STATUS.timeout) throw new Offline('asleep')
       await new Promise((res) => setTimeout(res, 10))
     }
-    if (last === STATUS.failed) throw new Error('The mouse refused the command.')
+    if (last === STATUS.failed) throw new Error('The mouse refused that change and kept its old setting. Try again, or copy a device report from Device settings.')
     throw new Timeout('The mouse did not answer.')
   }
 
@@ -452,7 +452,7 @@ export class RazerSession {
         const got = back.brightness?.[i]
         if (w.id === 0x04 && got != null && Math.abs(got - w.args[2]) > 1) {
           this.readings = back
-          throw new Error('The mouse did not keep the brightness change.')
+          throw new Error('The mouse didn’t keep the brightness change. Try again.')
         }
         continue
       }

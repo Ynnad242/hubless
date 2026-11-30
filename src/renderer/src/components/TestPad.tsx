@@ -65,7 +65,7 @@ export function TestPad() {
         const h = hold.current[s]
         return (
           <div key={title} className="pointer-events-none flex flex-col items-center justify-center first:border-r">
-            <span className="caption">{title}</span>
+            <span className="tag">{title}</span>
             <span className={cps ? 'text-3xl font-bold text-primary tabular-nums' : 'text-3xl font-bold text-foreground/25 tabular-nums'}>{cps}</span>
             <span className="text-[11px] text-muted-foreground tabular-nums">
               clicks/s · best {best.current[s]}

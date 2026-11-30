@@ -59,7 +59,7 @@ export function listBackups(serial: string): BackupInfo[] {
 
 /** A backup file the UI picked, accepted only if it lies inside that device's own backup folder. */
 export function backupPathFor(key: string, path: unknown): string {
-  if (typeof path !== 'string') throw new Error('Pick a backup from the list.')
+  if (typeof path !== 'string') throw new Error('Choose a backup from the list.')
   const dir = resolve(backupDir(key))
   const full = resolve(path)
   if (!full.startsWith(dir + sep) || !full.endsWith('.json')) throw new Error('That backup is not in this device’s backup folder.')

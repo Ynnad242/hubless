@@ -87,15 +87,15 @@ export function Buttons({ mouse, id, photo }: { mouse: MouseCtl; id: string; pho
       onMouseEnter={() => setHover(i)}
       onMouseLeave={() => setHover(null)}
       className={cn(
-        'flex w-44 items-center gap-2.5 rounded-lg border bg-surface px-3 py-2 text-left transition-colors',
+        'flex w-44 items-center gap-2 rounded-lg border bg-surface px-3 py-2 text-left transition-colors',
         sel === i ? 'border-primary/70' : 'hover:border-foreground/20'
       )}
     >
-      <span className={cn('flex size-5 shrink-0 items-center justify-center rounded-full text-[11px] font-bold', sel === i ? 'bg-primary-solid text-white' : 'bg-surface-2')}>
+      <span className={cn('flex size-5 shrink-0 items-center justify-center rounded-full text-[11px] font-bold', sel === i ? 'bg-primary/20 text-primary' : 'bg-surface-2')}>
         {i + 1}
       </span>
       <span className="min-w-0">
-        <span className="caption block text-[10px]">{BUTTON_NAMES[i]}</span>
+        <span className="tag block">{BUTTON_NAMES[i]}</span>
         <span className="block truncate text-sm font-semibold">{describeAction(draft.buttons[i])}</span>
       </span>
     </button>
@@ -104,13 +104,13 @@ export function Buttons({ mouse, id, photo }: { mouse: MouseCtl; id: string; pho
   return (
     <>
       <SidePanel title={`${sel + 1} · ${BUTTON_NAMES[sel]}`}>
-        <div className="rounded-lg bg-surface-2 px-3.5 py-2.5">
+        <div className="rounded-lg bg-surface-2 px-4 py-3">
           <Caption>Assigned</Caption>
-          <div className="text-[15px] font-semibold">{describeAction(current)}</div>
+          <div className="text-base font-semibold">{describeAction(current)}</div>
         </div>
         <PanelTabs value={tab} onChange={setTab} items={[['mouse', 'Mouse'], ['keys', 'Keys'], ['media', 'Media'], ['functions', 'Functions']]} />
         {tab === 'keys' ? (
-          <div className="space-y-3">
+          <div className="flex flex-col gap-group">
             <button
               type="button"
               onClick={() => setRecording(true)}
@@ -135,12 +135,15 @@ export function Buttons({ mouse, id, photo }: { mouse: MouseCtl; id: string; pho
             </button>
           </div>
         ) : (
-          <div className="flex min-h-0 flex-col gap-2">
-            <div className="relative">
-              <Search className="absolute top-1/2 left-2.5 size-4 -translate-y-1/2 text-muted-foreground" />
-              <Input value={query} onChange={(e) => setQuery(e.target.value)} placeholder="Search" className="h-9 pl-8" />
+          <div className="flex min-h-0 flex-col gap-group">
+            <div className="flex flex-col gap-item">
+              <label htmlFor="action-search" className="text-sm">Find an action</label>
+              <div className="relative">
+                <Search className="absolute top-1/2 left-3 size-4 -translate-y-1/2 text-muted-foreground" />
+                <Input value={query} onChange={(e) => setQuery(e.target.value)} id="action-search" type="search" className="h-9 pl-9" />
+              </div>
             </div>
-            <div className="space-y-0.5">
+            <div className="space-y-1">
               {lists[tab]
                 .filter(([name]) => name.toLowerCase().includes(query.toLowerCase()))
                 .map(([name, action]) => (
@@ -161,7 +164,7 @@ export function Buttons({ mouse, id, photo }: { mouse: MouseCtl; id: string; pho
           </div>
         )}
         {draft.extras && (
-          <div className="space-y-3 border-t pt-4">
+          <div className="flex flex-col gap-group">
             <Caption>Click behaviour</Caption>
             <div className="flex items-center justify-between gap-3 text-sm">
               <span>Debounce</span>
@@ -209,7 +212,7 @@ export function Buttons({ mouse, id, photo }: { mouse: MouseCtl; id: string; pho
       </SidePanel>
 
       <Canvas title="Assignments" className="gap-8">
-        <div className="flex flex-col gap-3">{[0, 4, 3].filter((i) => i < n).map(label)}</div>
+        <div className="flex flex-col gap-group">{[0, 4, 3].filter((i) => i < n).map(label)}</div>
         <div className="flex h-[420px] items-center justify-center">
           {photo && photoOk ? (
             <PhotoMouse
@@ -234,7 +237,7 @@ export function Buttons({ mouse, id, photo }: { mouse: MouseCtl; id: string; pho
           </MouseArt>
           )}
         </div>
-        <div className="flex flex-col gap-3">{[1, 2].filter((i) => i < n).map(label)}</div>
+        <div className="flex flex-col gap-group">{[1, 2].filter((i) => i < n).map(label)}</div>
       </Canvas>
 
       <Dialog open={!!confirm} onOpenChange={(o) => !o && setConfirm(null)}>

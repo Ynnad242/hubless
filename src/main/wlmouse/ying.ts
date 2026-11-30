@@ -243,7 +243,7 @@ export class WlSession {
         if (!(e instanceof UnsupportedCommand)) throw e
       }
     }
-    if (!r.dpi || !r.rate) throw new Error('The mouse did not report its DPI and polling rate.')
+    if (!r.dpi || !r.rate) throw new Error('The mouse didn’t report its DPI and polling rate. Unplug it and plug it back in.')
     return r
   }
 

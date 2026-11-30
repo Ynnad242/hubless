@@ -35,6 +35,7 @@ export function Sensor({ mouse }: { mouse: MouseCtl }) {
   const { draft, state, update, editSector } = mouse
   const [sel, setSel] = useState(0)
   const [text, setText] = useState('')
+  const [dpiError, setDpiError] = useState<string | null>(null)
   const [more, setMore] = useState(false)
   const [drag, setDrag] = useState<number | null>(null)
   const track = useRef<HTMLDivElement>(null)
@@ -61,6 +62,14 @@ export function Sensor({ mouse }: { mouse: MouseCtl }) {
       if (s.x === dpi) return
       d.stages[i] = { x: dpi, y: s.y !== s.x ? s.y : dpi, lod: s.lod || 2 }
     })
+  }
+  // Typed values outside the sensor's range are refused with a reason, not silently clamped.
+  const commitText = () => {
+    if (!text) return
+    const v = Number(text)
+    if (v < min || v > max) return setDpiError(`This sensor goes from ${fmt(min)} to ${fmt(max)} DPI.`)
+    setDpiError(null)
+    setDpi(v)
   }
   const posAt = (clientX: number) => {
     const r = track.current!.getBoundingClientRect()
@@ -124,7 +133,7 @@ export function Sensor({ mouse }: { mouse: MouseCtl }) {
   return (
     <>
       <SidePanel title="DPI">
-        <div className="space-y-1.5">
+        <div className="space-y-2">
           {stages.map((s, i) => (
             <div
               key={i}
@@ -138,8 +147,8 @@ export function Sensor({ mouse }: { mouse: MouseCtl }) {
               )}
             >
               <span className="size-2.5 shrink-0 rounded-full" style={{ background: STAGE_COLORS[i] }} />
-              <span className="flex-1 text-[15px] font-semibold tabular-nums">{fmt(s.x)}</span>
-              {canStart && i === draft.defaultStage && <span className="caption text-primary">Start</span>}
+              <span className="flex-1 text-base font-semibold tabular-nums">{fmt(s.x)}</span>
+              {canStart && i === draft.defaultStage && <span className="tag text-primary">Start</span>}
               {i === live && <span className="size-1.5 rounded-full bg-success" title="In use now" />}
               <button
                 type="button"
@@ -165,16 +174,18 @@ export function Sensor({ mouse }: { mouse: MouseCtl }) {
           )}
         </div>
 
-        <div className="rounded-lg bg-surface-2 p-3.5">
+        <div className="rounded-lg bg-surface-2 p-4">
           <div className="flex items-center gap-2">
             <Input
               value={text}
               inputMode="numeric"
-              onChange={(e) => setText(e.target.value.replace(/\D/g, ''))}
-              onBlur={() => text && setDpi(Number(text))}
-              onKeyDown={(e) => e.key === 'Enter' && text && setDpi(Number(text))}
+              onChange={(e) => (setText(e.target.value.replace(/\D/g, '')), setDpiError(null))}
+              onBlur={() => commitText()}
+              onKeyDown={(e) => e.key === 'Enter' && commitText()}
               className="h-9 w-24 bg-background text-base font-semibold tabular-nums"
               aria-label="DPI"
+              aria-invalid={!!dpiError}
+              aria-describedby={dpiError ? 'dpi-error' : undefined}
             />
             <span className="text-sm text-muted-foreground">DPI</span>
             {canStart && (
@@ -189,9 +200,14 @@ export function Sensor({ mouse }: { mouse: MouseCtl }) {
               </Button>
             )}
           </div>
+          {dpiError && (
+            <p id="dpi-error" role="alert" className="mt-2 text-xs text-destructive">
+              {dpiError}
+            </p>
+          )}
         </div>
 
-        <div className="space-y-3 border-t pt-4">
+        <div className="flex flex-col gap-group">
           <Caption>Polling rate</Caption>
           <Select value={String(draft.rateHz)} onValueChange={(v) => update((d) => (d.rateHz = Number(v)))}>
             <SelectTrigger className="w-full">
@@ -207,7 +223,7 @@ export function Sensor({ mouse }: { mouse: MouseCtl }) {
           </Select>
         </div>
 
-        <div className="border-t pt-3">
+        <div className="">
           <button type="button" onClick={() => setMore((m) => !m)} className="flex w-full items-center justify-between py-1 text-sm font-medium">
             Advanced
             <ChevronDown className={cn('size-4 text-muted-foreground transition-transform', more && 'rotate-180')} />
@@ -303,7 +319,7 @@ export function Sensor({ mouse }: { mouse: MouseCtl }) {
         </div>
       </SidePanel>
 
-      <Canvas className="flex-col gap-14 px-10">
+      <Canvas className="flex-col gap-8 px-8">
         <div className="text-center">
           <div className="flex items-baseline justify-center gap-3">
             <span className="text-8xl font-bold tracking-tight tabular-nums">{fmt(cur.x)}</span>
@@ -315,7 +331,7 @@ export function Sensor({ mouse }: { mouse: MouseCtl }) {
             {canStart && sel === draft.defaultStage && ' · starting stage'}
             {sel === live && <span className="text-success">· in use now</span>}
           </div>
-          <div className="mt-6 flex flex-wrap justify-center gap-1.5" role="group" aria-label="Quick DPI">
+          <div className="mt-6 flex flex-wrap justify-center gap-2" role="group" aria-label="Quick DPI">
             {PRESETS.filter((v) => v >= min && v <= max).map((v) => (
               <button
                 key={v}
@@ -368,7 +384,7 @@ export function Sensor({ mouse }: { mouse: MouseCtl }) {
                 style={{ left: `${logPos(s.x)}%`, background: STAGE_COLORS[i], '--tw-ring-color': `${STAGE_COLORS[i]}40` } as React.CSSProperties}
               >
                 {i === sel && (
-                  <span className="pointer-events-none absolute bottom-full left-1/2 mb-2.5 -translate-x-1/2 rounded-md bg-surface-2 px-2 py-0.5 text-xs font-semibold tabular-nums">
+                  <span className="pointer-events-none absolute bottom-full left-1/2 mb-2 -translate-x-1/2 rounded-md bg-surface-2 px-2 py-0.5 text-xs font-semibold tabular-nums">
                     {fmt(s.x)}
                   </span>
                 )}

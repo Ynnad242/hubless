@@ -3,7 +3,7 @@ import type { DeviceSummary, LightEffect, LightSetting } from '@shared/types'
 import { Button } from '@/components/ui/button'
 import { Slider } from '@/components/ui/slider'
 import { MouseArt } from '@/components/DeviceArt'
-import { Canvas, Caption, PanelTabs, SidePanel } from '@/components/kit'
+import { Canvas, Caption, Choice, PanelTabs, SidePanel } from '@/components/kit'
 import type { MouseCtl } from '@/hooks/useMouse'
 import { cn } from '@/lib/utils'
 
@@ -37,15 +37,9 @@ export function Lighting({ mouse, device, photo }: { mouse: MouseCtl; device: De
     <>
       <SidePanel title="Lighting">
         {zones.length > 1 && <PanelTabs value={String(z)} onChange={(v) => setZone(Number(v))} items={zones.map((x, i) => [String(i), x.label])} />}
-        <div className="space-y-3">
+        <div className="flex flex-col gap-group">
           <Caption>Effect</Caption>
-          <div className="grid grid-cols-2 gap-2">
-            {info.effects.map((e) => (
-              <Button key={e} size="sm" variant={cur.effect === e ? 'default' : 'secondary'} onClick={() => pick(e)}>
-                {EFFECT_LABEL[e]}
-              </Button>
-            ))}
-          </div>
+          <Choice label="Effect" columns={2} value={cur.effect} options={info.effects.map((e) => ({ value: e, label: EFFECT_LABEL[e] }))} onChange={pick} />
           {cur.effect === 'other' && (
             <p className="text-xs text-muted-foreground">
               {isRazer
@@ -56,7 +50,7 @@ export function Lighting({ mouse, device, photo }: { mouse: MouseCtl; device: De
         </div>
 
         {usesColor && (
-          <div className="space-y-3 border-t pt-4">
+          <div className="flex flex-col gap-group">
             <Caption>Colour</Caption>
             <div className="flex flex-wrap items-center gap-2">
               {SWATCHES.map((c) => (
@@ -73,7 +67,7 @@ export function Lighting({ mouse, device, photo }: { mouse: MouseCtl; device: De
                 type="color"
                 value={cur.color}
                 onChange={(e) => set({ color: e.target.value })}
-                className="size-7 cursor-pointer overflow-hidden rounded-full border-2 border-white/10 bg-transparent p-0 [&::-webkit-color-swatch]:rounded-full [&::-webkit-color-swatch]:border-0 [&::-webkit-color-swatch-wrapper]:p-0"
+                className="size-7 cursor-pointer overflow-hidden rounded-full border-2 border-white/10 bg-transparent [&::-webkit-color-swatch]:rounded-full [&::-webkit-color-swatch]:border-0 [&::-webkit-color-swatch-wrapper]:p-0"
                 aria-label="Custom colour"
               />
             </div>
@@ -81,7 +75,7 @@ export function Lighting({ mouse, device, photo }: { mouse: MouseCtl; device: De
         )}
 
         {info.brightness.includes(cur.effect) && (
-          <div className="space-y-3 border-t pt-4">
+          <div className="flex flex-col gap-group">
             <div className="flex items-baseline justify-between">
               <Caption>Brightness</Caption>
               <span className="text-sm font-semibold tabular-nums">{cur.brightness}%</span>
@@ -91,7 +85,7 @@ export function Lighting({ mouse, device, photo }: { mouse: MouseCtl; device: De
         )}
 
         {info.speed.includes(cur.effect) && (
-          <div className="space-y-3 border-t pt-4">
+          <div className="flex flex-col gap-group">
             <div className="flex items-baseline justify-between">
               <Caption>Speed</Caption>
               <span className="text-sm font-semibold tabular-nums">{(cur.speedMs / 1000).toFixed(1)} s</span>
@@ -131,7 +125,7 @@ export function Lighting({ mouse, device, photo }: { mouse: MouseCtl; device: De
                 key={x.label}
                 type="button"
                 onClick={() => setZone(i)}
-                className={cn('flex items-center gap-2 rounded-full border px-3 py-1.5 text-sm', i === z ? 'border-primary' : 'border-transparent bg-surface-2')}
+                className={cn('flex items-center gap-2 rounded-full border px-3 py-2 text-sm', i === z ? 'border-primary' : 'border-transparent bg-surface-2')}
               >
                 <Dot setting={lights[i]} />
                 {x.label}

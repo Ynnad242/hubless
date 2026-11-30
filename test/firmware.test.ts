@@ -41,7 +41,7 @@ describe('letting go of a device', () => {
     const held = m.snapshot().devices.find((d) => d.id === 'demo-g502')!
     expect(held).toMatchObject({ status: 'asleep', note: 'Updating firmware… keep it plugged in' })
     expect(m.isHeld('demo-g502')).toBe(true)
-    expect(() => m.runMouse('demo-g502', async () => 1)).toThrow('not connected') // nothing talks to it meanwhile
+    expect(() => m.runMouse('demo-g502', async () => 1)).toThrow('isn’t connected') // nothing talks to it meanwhile
     m.release('demo-g502')
     expect(m.isHeld('demo-g502')).toBe(false)
     expect(m.snapshot().devices.find((d) => d.id === 'demo-g502')!.status).toBe('ready')

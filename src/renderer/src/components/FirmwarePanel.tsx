@@ -61,8 +61,10 @@ export function FirmwarePanel({ device }: { device: DeviceSummary }) {
 
   if (!info) return null
   const fwupd = info.route === 'fwupd'
+  // Nothing to say (no updater, no components found): leave the heading out rather than show an empty group.
+  if (info.route === 'none') return null
   return (
-    <div className="space-y-2 border-t pt-4">
+    <div className="flex flex-col gap-group">
       <div className="flex items-center justify-between">
         <Caption>Firmware</Caption>
         {fwupd && !installing && (
@@ -101,12 +103,16 @@ export function FirmwarePanel({ device }: { device: DeviceSummary }) {
                 </Button>
               </>
             ) : (
-              <p className="flex items-center gap-1.5 text-xs text-success">
+              <p className="flex items-center gap-1 text-xs text-success">
                 <CircleCheck className="size-3.5" /> Up to date
               </p>
             )}
           </div>
         ))}
+
+      {fwupd && !installing && !info.components.length && (
+        <p className="text-xs text-muted-foreground">No firmware for this device is published for Linux. Hubless checks again when you press Check.</p>
+      )}
 
       {info.route === 'wootility' &&
         (info.held ? (

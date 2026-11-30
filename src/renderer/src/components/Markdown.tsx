@@ -36,7 +36,7 @@ export function Markdown({ text }: { text: string }) {
           <tbody>
             {rows.map((r, k) => (
               <tr key={k} className={k === 0 ? 'font-semibold' : 'border-t border-border'}>
-                {r.map((c, j) => <td key={j} className="py-1.5 pr-3 align-top">{inline(c)}</td>)}
+                {r.map((c, j) => <td key={j} className="py-2 pr-3 align-top">{inline(c)}</td>)}
               </tr>
             ))}
           </tbody>
@@ -47,7 +47,7 @@ export function Markdown({ text }: { text: string }) {
       for (; i < lines.length && (/^\s*[-*] /.test(lines[i]) || /^ {2,}\S/.test(lines[i])); i++)
         if (/^\s*[-*] /.test(lines[i])) items.push(lines[i].replace(/^\s*[-*] /, ''))
         else items[items.length - 1] += ' ' + lines[i].trim()
-      out.push(<ul key={i} className="list-disc space-y-1 pl-5">{items.map((t, k) => <li key={k}>{inline(t)}</li>)}</ul>)
+      out.push(<ul key={i} className="list-disc space-y-1 pl-6">{items.map((t, k) => <li key={k}>{inline(t)}</li>)}</ul>)
     } else if (/^\s*>/.test(l)) {
       const body: string[] = []
       for (; i < lines.length && /^\s*>/.test(lines[i]); i++) body.push(lines[i].replace(/^\s*> ?/, ''))

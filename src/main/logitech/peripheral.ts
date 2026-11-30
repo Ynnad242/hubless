@@ -160,7 +160,7 @@ export class LogiHeadset extends LogiPeripheral {
       await this.dev.call(PF.EQUALIZER, 3, [0x02, ...gains.map((g) => g & 0xff)])
       const back = await this.dev.call(PF.EQUALIZER, 2, [0])
       s!.bands = s!.bands!.map((b, i) => ({ ...b, gain: (back[i] << 24) >> 24 }))
-      if (s!.bands.some((b, i) => b.gain !== gains[i])) throw new Error('The headset did not keep the new EQ.')
+      if (s!.bands.some((b, i) => b.gain !== gains[i])) throw new Error('The headset didn’t keep the new EQ. Try again; if it keeps happening, copy a device report from Device settings.')
     } else if (key === 'autoOff') {
       await this.dev.call(PF.ADC, 2, [v as number])
       s!.value = (await this.dev.call(PF.ADC, 1))[0]
@@ -226,7 +226,7 @@ export class LogiKeyboard extends LogiPeripheral {
       await this.dev.call(PF.DISABLE_KEYS, 2, [next])
       const back = (await this.dev.call(PF.DISABLE_KEYS, 1))[0]
       for (const x of this.settings) if (x.key.startsWith('lock')) x.value = back & Number(x.key.slice(4)) ? 1 : 0
-      if ((back & bit) !== (next & bit)) throw new Error('The keyboard did not keep that change.')
+      if ((back & bit) !== (next & bit)) throw new Error('The keyboard didn’t keep that change. Try again; if it keeps happening, copy a device report from Device settings.')
     }
   }
 }

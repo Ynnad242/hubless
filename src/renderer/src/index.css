@@ -33,6 +33,17 @@
   --radius-lg: 10px;
   --radius-xl: 12px;
   --radius-2xl: 16px;
+  /*
+   * Spacing: one 4px scale (Tailwind units 1 2 3 4 6 8 12 = 4 8 12 16 24 32 48 px), and three steps for grouping:
+   *   item     8px  parts of one setting (label, control, hint)
+   *   group   16px  settings that belong together; a caption to its settings
+   *   section 32px  one group to the next (space separates groups, not lines)
+   * Padding follows the text it holds: 12px text -> 4/8, 14px text -> 8/12 (controls 36px tall),
+   * cards and panels (16-18px titles) -> 24.
+   */
+  --spacing-item: 8px;
+  --spacing-group: 16px;
+  --spacing-section: 32px;
   --font-sans: "Inter", "Cantarell", ui-sans-serif, system-ui, sans-serif;
 }
 
@@ -96,12 +107,22 @@
   }
 }
 
-/* Small uppercase caption used for section labels. */
+/*
+ * Type, largest to smallest: page title 20 bold > panel title 16 bold > group heading (caption) 14 semibold >
+ * setting label 14 regular > hint 12 muted. No uppercase or added letter spacing: weight and size carry the order.
+ */
 @utility caption {
-  font-size: 11px;
-  font-weight: 700;
-  letter-spacing: 0.08em;
-  text-transform: uppercase;
+  font-size: 14px;
+  line-height: 20px;
+  font-weight: 600;
+  color: var(--foreground);
+}
+
+/* Small inline label on a row or card (vendor, "In use", "Start"). */
+@utility tag {
+  font-size: 12px;
+  line-height: 16px;
+  font-weight: 600;
   color: var(--muted-foreground);
 }
 

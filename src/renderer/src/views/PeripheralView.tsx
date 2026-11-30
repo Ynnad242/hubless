@@ -8,7 +8,7 @@ import { Select, SelectContent, SelectItem, SelectTrigger, SelectValue } from '@
 import { Slider } from '@/components/ui/slider'
 import { Switch } from '@/components/ui/switch'
 import { DeviceArt } from '@/components/DeviceArt'
-import { Canvas, Caption, Row, SidePanel } from '@/components/kit'
+import { Canvas, Caption, Choice, Field, Group, Row, SidePanel } from '@/components/kit'
 import type { SaveStatus } from '@/hooks/useMouse'
 import { type RailItem, SaveState, Shell } from './Shell'
 
@@ -66,13 +66,20 @@ export function PeripheralView({ device, photo, onBack }: { device: DeviceSummar
           <Switch checked={s.value !== 0} onCheckedChange={(v) => set(s.key, v ? 1 : 0)} />
         </Row>
       )
-    if (s.kind === 'choice')
+    if (s.kind === 'choice') {
+      const known = s.options!.some((o) => o.value === s.value)
+      // A few short options read best as radio buttons; longer lists stay in a menu.
+      if (s.options!.length <= 4)
+        return (
+          <Field key={s.key} label={s.label} hint={s.hint}>
+            <Choice label={s.label} columns={s.options!.length <= 3 || s.options!.every((o) => o.label.length <= 6) ? s.options!.length : 2} value={known ? s.value : null} options={s.options!} onChange={(v) => set(s.key, v)} />
+          </Field>
+        )
       return (
-        <div key={s.key} className="space-y-2">
-          <div className="text-sm">{s.label}</div>
-          <Select value={s.options!.some((o) => o.value === s.value) ? String(s.value) : ''} onValueChange={(v) => set(s.key, Number(v))}>
-            <SelectTrigger className="w-full">
-              <SelectValue placeholder="Pick one" />
+        <Field key={s.key} label={s.label} hint={s.hint}>
+          <Select value={known ? String(s.value) : ''} onValueChange={(v) => set(s.key, Number(v))}>
+            <SelectTrigger className="w-full" aria-label={s.label}>
+              <SelectValue placeholder="Not set yet" />
             </SelectTrigger>
             <SelectContent>
               {s.options!.map((o) => (
@@ -82,14 +89,13 @@ export function PeripheralView({ device, photo, onBack }: { device: DeviceSummar
               ))}
             </SelectContent>
           </Select>
-          {s.hint && <p className="text-xs text-muted-foreground">{s.hint}</p>}
-        </div>
+        </Field>
       )
+    }
     if (s.kind === 'color') {
       const hex = `#${s.value.toString(16).padStart(6, '0')}`
       return (
-        <div key={s.key} className="space-y-2.5">
-          <div className="text-sm">{s.label}</div>
+        <Field key={s.key} label={s.label}>
           <div className="flex flex-wrap items-center gap-2">
             {SWATCHES.map((c) => (
               <button
@@ -106,19 +112,14 @@ export function PeripheralView({ device, photo, onBack }: { device: DeviceSummar
               <span className="flex size-full items-center justify-center text-xs text-muted-foreground">+</span>
             </label>
           </div>
-        </div>
+        </Field>
       )
     }
     if (s.kind === 'slider')
       return (
-        <div key={s.key} className="space-y-2.5">
-          <div className="flex items-baseline justify-between">
-            <span className="text-sm">{s.label}</span>
-            <span className="text-sm font-semibold text-primary tabular-nums">{s.value === s.min && s.zeroLabel ? s.zeroLabel : `${s.value}${s.unit ?? ''}`}</span>
-          </div>
+        <Field key={s.key} label={s.label} value={s.value === s.min && s.zeroLabel ? s.zeroLabel : `${s.value}${s.unit ?? ''}`} hint={s.hint}>
           <Slider min={s.min} max={s.max} step={s.step ?? 1} value={[s.value]} onValueChange={([v]) => set(s.key, v)} aria-label={s.label} />
-          {s.hint && <p className="text-xs text-muted-foreground">{s.hint}</p>}
-        </div>
+        </Field>
       )
     return null
   }
@@ -135,7 +136,7 @@ export function PeripheralView({ device, photo, onBack }: { device: DeviceSummar
       return (
         <>
           <SidePanel title="Device settings">
-            <dl className="space-y-3 text-sm">
+            <dl className="space-y-2 text-sm">
               {[
                 ['Model', `${device.vendor} ${device.name}`],
                 ['Connection', device.connection]
@@ -157,11 +158,11 @@ export function PeripheralView({ device, photo, onBack }: { device: DeviceSummar
       <>
         <SidePanel title="Settings">
           {!groups.length && <p className="text-sm text-muted-foreground">This device has no settings Hubless can change yet.</p>}
-          {groups.map((g, i) => (
-            <div key={g} className={i ? 'space-y-4 border-t pt-4' : 'space-y-4'}>
-              <Caption>{g}</Caption>
+          {groups.map((g) => (
+            // A group holding one setting of the same name needs no heading of its own.
+            <Group key={g} title={state.settings.filter((s) => s.group === g).length === 1 && state.settings.find((s) => s.group === g)!.label === g ? undefined : g}>
               {state.settings.filter((s) => s.group === g && s.kind !== 'eq').map(control)}
-            </div>
+            </Group>
           ))}
           {state.note && <p className="mt-auto text-xs text-muted-foreground">{state.note}</p>}
           {!state.note && <p className="mt-auto text-xs text-muted-foreground">Saved in the device, so it keeps working without Hubless.</p>}
@@ -169,14 +170,14 @@ export function PeripheralView({ device, photo, onBack }: { device: DeviceSummar
         <Canvas className="flex-col gap-8 px-6">
           {picture}
           {eq?.bands && (
-            <div className="w-full max-w-[720px] space-y-3 rounded-xl border bg-surface p-5">
+            <div className="flex w-full max-w-[720px] flex-col gap-group rounded-xl border bg-surface p-6">
               <div className="flex items-center justify-between">
                 <Caption>Equalizer · {eq.min} to +{eq.max} dB</Caption>
                 <Button variant="ghost" size="sm" className="text-muted-foreground" onClick={() => set(eq.key, eq.bands!.map(() => 0))}>
                   <RotateCcw className="size-3.5" /> Flat
                 </Button>
               </div>
-              <div className="flex h-48 items-stretch justify-around gap-2">
+              <div className="flex h-60 items-stretch justify-around gap-item">
                 {eq.bands.map((b, i) => (
                   <div key={i} className="flex flex-col items-center gap-2">
                     <span className="text-xs font-semibold text-primary tabular-nums">{b.gain > 0 ? `+${b.gain}` : b.gain}</span>

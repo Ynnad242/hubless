@@ -38,7 +38,7 @@ const TAB_INFO: Record<Tab, string> = {
 /** Per-button values beside the mouse. */
 function Callout({ title, h, active, onClick, live }: { title: string; h: Hits; active: boolean; onClick: () => void; live: number }) {
   const row = (Icon: typeof Vibrate, v: string, label: string) => (
-    <div className="flex items-center gap-2.5" title={label}>
+    <div className="flex items-center gap-2" title={label}>
       <Icon className="size-3.5 text-muted-foreground" />
       <span className={cn('text-base font-bold tabular-nums', active && 'text-primary')}>{v}</span>
     </div>
@@ -48,7 +48,7 @@ function Callout({ title, h, active, onClick, live }: { title: string; h: Hits; 
       type="button"
       onClick={onClick}
       className={cn(
-        'flex w-24 flex-col gap-2 rounded-lg border bg-surface px-3.5 py-3 text-left transition-colors',
+        'flex w-24 flex-col gap-2 rounded-lg border bg-surface px-4 py-3 text-left transition-colors',
         active ? 'border-primary/70' : 'hover:border-foreground/20'
       )}
     >
@@ -71,6 +71,7 @@ export function Triggers({ mouse, id, photo }: { mouse: MouseCtl; id: string; ph
   const [target, setTarget] = useState<Target>('both')
   const [share, setShare] = useState(false)
   const [code, setCode] = useState('')
+  const [codeError, setCodeError] = useState<string | null>(null)
   const { draft, state, update } = mouse
   if (!draft?.hits || !state) return null
   const caps = state.hitsCaps ?? { actuation: 10, rt: 5, haptics: 5 }
@@ -111,7 +112,7 @@ export function Triggers({ mouse, id, photo }: { mouse: MouseCtl; id: string; ph
           </SelectContent>
         </Select>
         {tab === 'rt' && (
-          <label className="flex items-center justify-between rounded-lg bg-surface-2 px-3.5 py-2.5 text-sm font-medium">
+          <label className="flex items-center justify-between rounded-lg bg-surface-2 px-4 py-3 text-sm font-medium">
             Rapid Trigger
             <Switch checked={h.rtOn} onCheckedChange={(v) => set({ rtOn: v })} />
           </label>
@@ -125,9 +126,9 @@ export function Triggers({ mouse, id, photo }: { mouse: MouseCtl; id: string; ph
             </Button>
           </div>
         </div>
-        <div className="mt-auto space-y-2.5 border-t pt-4">
+        <div className="mt-auto flex flex-col gap-group">
           <Caption>Presets</Caption>
-          <div className="flex flex-wrap gap-1.5">
+          <div className="flex flex-wrap gap-2">
             {PRESETS.map(([name, p]) => (
               <Button
                 key={name}
@@ -152,8 +153,8 @@ export function Triggers({ mouse, id, photo }: { mouse: MouseCtl; id: string; ph
         }
         className="flex-col gap-8"
       >
-        <div className="flex items-start gap-6">
-          <div className="mt-10">
+        <div className="flex items-start gap-section">
+          <div className="mt-8">
             <Callout title="Left" h={l} live={depth[0]} active={idx.includes(0)} onClick={() => setTarget('left')} />
           </div>
           <div className="flex h-[380px] items-center justify-center">
@@ -173,7 +174,7 @@ export function Triggers({ mouse, id, photo }: { mouse: MouseCtl; id: string; ph
               <MouseArt highlight={idx} pressed={pressed} onRegion={(i) => i < 2 && setTarget(i === 0 ? 'left' : 'right')} />
             )}
           </div>
-          <div className="mt-10">
+          <div className="mt-8">
             <Callout title="Right" h={r} live={depth[1]} active={idx.includes(1)} onClick={() => setTarget('right')} />
           </div>
         </div>
@@ -189,7 +190,9 @@ export function Triggers({ mouse, id, photo }: { mouse: MouseCtl; id: string; ph
             <DialogTitle>HITS code</DialogTitle>
             <DialogDescription>Codes work with G HUB too. Share yours, or paste one from a teammate or pro player.</DialogDescription>
           </DialogHeader>
-          <div className="flex items-center gap-2 rounded-lg bg-surface-2 p-1 pl-3">
+          <div className="flex flex-col gap-item">
+            <span className="text-sm">Your code</span>
+            <div className="flex items-center gap-2 rounded-lg bg-surface-2 p-1 pl-3">
             <code className="selectable flex-1 truncate text-sm">{hitsCode(l, r)}</code>
             <Button
               size="sm"
@@ -202,8 +205,9 @@ export function Triggers({ mouse, id, photo }: { mouse: MouseCtl; id: string; ph
               <Copy className="size-3.5" /> Copy
             </Button>
           </div>
+          </div>
           <form
-            className="flex gap-2"
+            className="flex flex-col gap-item"
             onSubmit={(e) => {
               e.preventDefault()
               try {
@@ -213,14 +217,29 @@ export function Triggers({ mouse, id, photo }: { mouse: MouseCtl; id: string; ph
                 setShare(false)
                 toast.success('HITS code applied')
               } catch (err) {
-                toast.error((err as Error).message)
+                setCodeError((err as Error).message)
               }
             }}
           >
-            <Input value={code} onChange={(e) => setCode(e.target.value)} placeholder="Paste a code" className="font-mono" />
-            <Button type="submit" disabled={!code.trim()}>
-              Apply
-            </Button>
+            <label htmlFor="share-code" className="text-sm">Paste a code</label>
+            <div className="flex gap-item">
+              <Input
+                id="share-code"
+                value={code}
+                onChange={(e) => (setCode(e.target.value), setCodeError(null))}
+                aria-invalid={!!codeError}
+                aria-describedby={codeError ? 'share-code-error' : undefined}
+                className="font-mono"
+              />
+              <Button type="submit" disabled={!code.trim()}>
+                Apply
+              </Button>
+            </div>
+            {codeError && (
+              <p id="share-code-error" role="alert" className="text-xs text-destructive">
+                {codeError}
+              </p>
+            )}
           </form>
         </DialogContent>
       </Dialog>

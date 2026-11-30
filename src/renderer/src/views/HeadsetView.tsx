@@ -46,6 +46,7 @@ export function HeadsetView({ device, photo, onBack }: { device: DeviceSummary; 
   const [renaming, setRenaming] = useState<{ slot: number; name: string } | null>(null)
   const [codeDialog, setCodeDialog] = useState(false)
   const [code, setCode] = useState('')
+  const [codeError, setCodeError] = useState<string | null>(null)
   const [, rerender] = useState(0)
   const saveTimer = useRef<ReturnType<typeof setTimeout> | null>(null)
   const liveBusy = useRef(false)
@@ -97,7 +98,7 @@ export function HeadsetView({ device, photo, onBack }: { device: DeviceSummary; 
   const body = !state ? null : section === 'device' ? (
     <>
       <SidePanel title="Device settings">
-        <dl className="space-y-3 text-sm">
+        <dl className="space-y-2 text-sm">
           {[
             ['Headset firmware', state.headsetFirmware || '—'],
             ['Dongle firmware', state.dongleFirmware],
@@ -130,7 +131,7 @@ export function HeadsetView({ device, photo, onBack }: { device: DeviceSummary; 
               }}
               onKeyDown={(e) => e.key === 'Enter' && (e.currentTarget as HTMLElement).click()}
               className={cn(
-                'group flex h-12 w-full items-center gap-2 rounded-lg border px-3.5 text-left transition-colors',
+                'group flex h-12 w-full items-center gap-2 rounded-lg border px-4 text-left transition-colors',
                 p.slot === state.eqSlot ? 'border-primary/60 bg-primary/10' : 'border-transparent bg-surface-2 hover:border-foreground/15'
               )}
             >
@@ -150,7 +151,7 @@ export function HeadsetView({ device, photo, onBack }: { device: DeviceSummary; 
             </div>
           ))}
         </div>
-        <div className="space-y-4 border-t pt-4">
+        <div className="flex flex-col gap-group">
           <Caption>Microphone</Caption>
           <Row label="Noise cancelling" hint="Filters background noise from your mic">
             <Switch checked={state.noiseCancelling} onCheckedChange={(v) => apply({ noiseCancelling: v })} />
@@ -168,7 +169,7 @@ export function HeadsetView({ device, photo, onBack }: { device: DeviceSummary; 
             </div>
           )}
         </div>
-        <div className="space-y-4 border-t pt-4">
+        <div className="flex flex-col gap-group">
           <Caption>Lighting</Caption>
           <Row label="Headset lighting">
             <Switch checked={state.lighting} onCheckedChange={(v) => apply({ lighting: v })} />
@@ -176,7 +177,7 @@ export function HeadsetView({ device, photo, onBack }: { device: DeviceSummary; 
         </div>
       </SidePanel>
       <Canvas
-        className="flex-col items-stretch justify-start gap-6 overflow-y-auto px-8 pt-2"
+        className="flex-col items-stretch justify-start gap-section overflow-y-auto px-8"
         title={`EQ · ${presetName(slot)}`}
         action={
           <div className="ml-auto flex gap-1">
@@ -261,7 +262,9 @@ export function HeadsetView({ device, photo, onBack }: { device: DeviceSummary; 
             <DialogTitle>EQ code</DialogTitle>
             <DialogDescription>Works with Fractal’s Adjust Pro too. Copy this preset, or paste a code to load it into {presetName(slot)}.</DialogDescription>
           </DialogHeader>
-          <div className="flex items-center gap-2 rounded-lg bg-surface-2 p-1 pl-3">
+          <div className="flex flex-col gap-item">
+            <span className="text-sm">Your EQ code</span>
+            <div className="flex items-center gap-2 rounded-lg bg-surface-2 p-1 pl-3">
             <code className="selectable flex-1 truncate text-sm">{eqCode(bands)}</code>
             <Button
               size="sm"
@@ -274,8 +277,9 @@ export function HeadsetView({ device, photo, onBack }: { device: DeviceSummary; 
               <Copy className="size-3.5" /> Copy
             </Button>
           </div>
+          </div>
           <form
-            className="flex gap-2"
+            className="flex flex-col gap-item"
             onSubmit={(e) => {
               e.preventDefault()
               try {
@@ -285,14 +289,29 @@ export function HeadsetView({ device, photo, onBack }: { device: DeviceSummary; 
                 editEq(parsed, true)
                 toast.success('EQ code loaded')
               } catch (err) {
-                toast.error((err as Error).message)
+                setCodeError((err as Error).message)
               }
             }}
           >
-            <Input value={code} onChange={(e) => setCode(e.target.value)} placeholder="Paste an EQ code" className="font-mono" />
-            <Button type="submit" disabled={!code.trim()}>
-              Load
-            </Button>
+            <label htmlFor="share-code" className="text-sm">Paste an EQ code</label>
+            <div className="flex gap-item">
+              <Input
+                id="share-code"
+                value={code}
+                onChange={(e) => (setCode(e.target.value), setCodeError(null))}
+                aria-invalid={!!codeError}
+                aria-describedby={codeError ? 'share-code-error' : undefined}
+                className="font-mono"
+              />
+              <Button type="submit" disabled={!code.trim()}>
+                Load
+              </Button>
+            </div>
+            {codeError && (
+              <p id="share-code-error" role="alert" className="text-xs text-destructive">
+                {codeError}
+              </p>
+            )}
           </form>
         </DialogContent>
       </Dialog>

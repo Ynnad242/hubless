@@ -74,17 +74,18 @@ export default function App() {
 
   return (
     <div className="flex h-full flex-col">
-      <header className="flex h-16 shrink-0 items-center gap-3 px-8">
-        <Logo />
-        <span className="text-lg font-bold tracking-tight">Hubless</span>
-        <Button variant="ghost" size="icon" className="ml-auto size-9 text-muted-foreground hover:text-foreground" aria-label="Settings" title="Settings" onClick={() => setSettings(true)}>
-          <Settings className="size-5" />
-        </Button>
-      </header>
+      {/* The header scrolls with the page and shares its column, so the logo lines up with the cards. */}
       <main className="min-h-0 flex-1 overflow-y-auto">
+        <header className="mx-auto flex h-16 w-full max-w-6xl items-center gap-3 px-8">
+          <Logo />
+          <span className="text-lg font-bold">Hubless</span>
+          <Button variant="ghost" size="icon" className="ml-auto -mr-2 text-muted-foreground hover:text-foreground" aria-label="Settings" title="Settings" onClick={() => setSettings(true)}>
+            <Settings className="size-5" />
+          </Button>
+        </header>
         {(update.state === 'ready' || update.state === 'installing') && !update.startup && (
-          <div className="mx-auto mt-2 flex w-full max-w-6xl items-center gap-4 px-8">
-            <div className="flex flex-1 items-center gap-4 rounded-xl border border-success/30 bg-success/8 px-5 py-3.5">
+          <div className="mx-auto mt-4 flex w-full max-w-6xl items-center gap-group px-8">
+            <div className="flex flex-1 items-center gap-group rounded-xl border border-success/30 bg-success/8 px-4 py-3">
               <Download className="size-5 shrink-0 text-success" />
               <div className="flex-1 text-sm">
                 <span className="font-semibold">Hubless {update.version} is ready.</span>{' '}
@@ -112,12 +113,12 @@ function UpdateScreen({ update }: { update: Extract<UpdateStatus, { state: 'down
   const percent = update.state === 'downloading' ? update.percent : 100
   const step = update.state === 'downloading' ? `Downloading… ${update.percent}%` : 'Installing…'
   return (
-    <div className="fixed inset-0 z-[100] flex flex-col items-center justify-center gap-6 bg-background/95 backdrop-blur-sm" role="status" aria-live="polite">
+    <div className="fixed inset-0 z-[100] flex flex-col items-center justify-center gap-section bg-background/95 backdrop-blur-sm" role="status" aria-live="polite">
       <div className="scale-[2]">
         <Logo />
       </div>
-      <div className="mt-2 space-y-1.5 text-center">
-        <p className="text-lg font-semibold tracking-tight">Updating Hubless to {update.version}</p>
+      <div className="space-y-2 text-center">
+        <p className="text-lg font-semibold">Updating Hubless to {update.version}</p>
         <p className="text-sm text-muted-foreground">Hubless restarts by itself when it’s done. Your settings and devices stay as they are.</p>
       </div>
       <div className="w-72 space-y-2">

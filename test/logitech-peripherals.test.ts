@@ -40,7 +40,7 @@ describe('Logitech headset', () => {
     await h.set('eq', [-4, 0, 3, 6, -12])
     await h.set('autoOff', 15)
     expect([t.sidetone, t.eq, t.autoOff]).toEqual([75, [-4, 0, 3, 6, -12], 15])
-    await expect(h.set('sidetone', 140)).rejects.toThrow('out of range')
+    await expect(h.set('sidetone', 140)).rejects.toThrow('outside what this device allows')
     await expect(h.set('eq', [0, 0, 0])).rejects.toThrow('EQ values')
     expect(t.sidetone).toBe(75)
   })

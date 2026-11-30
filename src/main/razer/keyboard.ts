@@ -170,7 +170,7 @@ export class RazerKeyboard implements PeripheralSession {
       await this.t.request(0x03, 0x00, 3, [store, led, v], m.game.tx)
       const r = await this.t.request(0x03, 0x80, 3, [store, led], m.game.tx)
       s!.value = r[2] ? 1 : 0
-      if (s!.value !== v) throw new Error('The keyboard did not keep that change.')
+      if (s!.value !== v) throw new Error('The keyboard didn’t keep that change. Try again; if it keeps happening, copy a device report from Device settings.')
     }
   }
 }

@@ -60,16 +60,16 @@ function DeviceCard({ d, image, ownImage, onOpen, onImage, onClearImage, onForge
       onClick={openable ? onOpen : undefined}
       onKeyDown={(e) => openable && e.key === 'Enter' && onOpen()}
       className={cn(
-        'group relative flex h-[340px] flex-col justify-between rounded-xl border bg-surface p-5 transition-colors',
+        'group relative flex h-[340px] flex-col justify-between rounded-xl border bg-surface p-6 transition-colors',
         openable && 'hover:border-foreground/20',
         d.kind === 'keyboard' && 'sm:col-span-2'
       )}
     >
-      <div className="flex items-start justify-between gap-3">
+      <div className="flex items-start justify-between gap-group">
         <div className="min-w-0">
-          <div className="caption">{d.vendor}</div>
+          <div className="tag">{d.vendor}</div>
           <h3 className={cn('truncate text-lg font-bold', dim && 'text-muted-foreground')}>{d.name}</h3>
-          <div className="mt-1 flex h-5 items-center gap-2 text-sm text-muted-foreground">
+          <div className="flex h-6 items-center gap-2 text-sm text-muted-foreground">
             {d.battery && (
               <>
                 <span className="font-medium tabular-nums">{d.battery.percent}%</span>
@@ -119,7 +119,7 @@ function DeviceCard({ d, image, ownImage, onOpen, onImage, onClearImage, onForge
         </DropdownMenu>
       </div>
 
-      <div className={cn('flex h-48 items-center justify-center py-2 transition', dim && 'opacity-40 grayscale', d.status === 'asleep' && 'opacity-70')}>
+      <div className={cn('flex h-48 items-center justify-center transition', dim && 'opacity-40 grayscale', d.status === 'asleep' && 'opacity-70')}>
         {image ? (
           <img src={image} alt={`${d.vendor} ${d.name}`} className="max-h-full max-w-full object-contain" draggable={false} />
         ) : (
@@ -150,9 +150,9 @@ export function Home({ snap, images, onImages, onOpen }: Props) {
   const devices = tab === 'connected' ? connected : remembered
 
   return (
-    <div className="mx-auto w-full max-w-6xl px-8 py-8">
+    <div className="mx-auto w-full max-w-6xl px-8 pt-4 pb-8">
       {perm.length > 0 && (
-        <div className="mb-6 flex items-center gap-4 rounded-xl border border-primary/30 bg-primary/8 px-5 py-4">
+        <div className="mb-8 flex items-center gap-group rounded-xl border border-primary/30 bg-primary/8 px-4 py-3">
           <Lock className="size-5 shrink-0 text-primary" />
           <div className="flex-1 text-sm">
             <div className="font-semibold">Allow Hubless to talk to your {perm.join(', ')} devices</div>
@@ -172,7 +172,7 @@ export function Home({ snap, images, onImages, onOpen }: Props) {
         </div>
       )}
 
-      <div role="tablist" aria-label="Devices" className="mb-6 inline-flex rounded-lg bg-surface p-1">
+      <div role="tablist" aria-label="Devices" className="mb-8 inline-flex rounded-lg bg-surface p-1">
         {(
           [
             ['connected', 'Connected', connected.length],
@@ -186,19 +186,19 @@ export function Home({ snap, images, onImages, onOpen }: Props) {
             aria-selected={tab === k}
             onClick={() => setTab(k)}
             className={cn(
-              'flex h-9 items-center gap-2 rounded-md px-4 text-sm font-medium transition-colors',
+              'flex h-8 items-center gap-2 rounded-md px-3 text-sm font-medium transition-colors',
               tab === k ? 'bg-surface-2 text-foreground shadow-sm' : 'text-muted-foreground hover:text-foreground'
             )}
           >
             {label}
-            <span className={cn('rounded-full px-1.5 text-xs tabular-nums', tab === k ? 'bg-primary-solid text-white' : 'bg-surface-2')}>{n}</span>
+            <span className={cn('rounded-full px-2 text-xs tabular-nums', tab === k ? 'bg-primary/20 text-primary' : 'bg-surface-2')}>{n}</span>
           </button>
         ))}
       </div>
 
       {devices.length === 0 ? (
         tab === 'connected' ? (
-          <div className="flex h-[55vh] flex-col items-center justify-center gap-3 text-center">
+          <div className="flex h-[55vh] flex-col items-center justify-center gap-group text-center">
             <div className="h-40 opacity-60">
               <DeviceArt kind="mouse" className="h-full" />
             </div>
@@ -209,7 +209,7 @@ export function Home({ snap, images, onImages, onOpen }: Props) {
             </p>
           </div>
         ) : (
-          <div className="flex h-[55vh] flex-col items-center justify-center gap-3 text-center">
+          <div className="flex h-[55vh] flex-col items-center justify-center gap-group text-center">
             <h2 className="text-xl font-bold">Everything you own is plugged in</h2>
             <p className="max-w-sm text-sm text-muted-foreground">
               When you unplug a device it moves here, so it's easy to find when you switch back. Its settings stay on the device.
@@ -217,7 +217,7 @@ export function Home({ snap, images, onImages, onOpen }: Props) {
           </div>
         )
       ) : (
-        <div className="grid grid-cols-1 gap-4 sm:grid-cols-2 lg:grid-cols-3">
+        <div className="grid grid-cols-1 gap-group sm:grid-cols-2 lg:grid-cols-3">
           {devices.map((d) => (
             <DeviceCard
               key={d.id}

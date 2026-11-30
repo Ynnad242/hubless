@@ -691,7 +691,7 @@ export class DeviceManager extends EventEmitter {
    */
   hold(id: string, note: string) {
     const e = this.live.get(id)
-    if (!e) throw new Error('That device is not connected right now.')
+    if (!e) throw new Error('That device isn’t connected right now. Plug it in or switch it on, then try again.')
     const usb = new Set(this.usbIds(id))
     const gone = sharedTransport(e) ? [...this.live].filter(([, x]) => x.path === e.path).map(([k]) => k) : [id]
     this.held.set(id, { usb, summary: { ...e.summary, status: 'asleep', battery: null, note }, parked: this.demo ? gone.map((k) => this.live.get(k)!) : [] })
@@ -786,7 +786,7 @@ export class DeviceManager extends EventEmitter {
 
   private get<K extends Live['kind']>(id: string, kind: K): Extract<Live, { kind: K }> {
     const e = this.live.get(id)
-    if (!e || e.kind !== kind) throw new Error('That device is not connected right now.')
+    if (!e || e.kind !== kind) throw new Error('That device isn’t connected right now. Plug it in or switch it on, then try again.')
     return e as Extract<Live, { kind: K }>
   }
 
@@ -819,13 +819,13 @@ export class DeviceManager extends EventEmitter {
   /** Any editable mouse (Logitech or Endgame Gear). */
   runMouse<T>(id: string, job: (s: MouseSession) => Promise<T>): Promise<T> {
     const e = this.live.get(id)
-    if (!e || !isMouse(e)) throw new Error('That mouse is not connected right now.')
+    if (!e || !isMouse(e)) throw new Error('That mouse isn’t connected right now. Plug it in or switch it on, then try again.')
     return this.guard(id, () => job(e.session), 'The mouse is asleep. Move it or click a button to wake it up.')
   }
 
   mouseSession(id: string): MouseSession {
     const e = this.live.get(id)
-    if (!e || !isMouse(e)) throw new Error('That mouse is not connected right now.')
+    if (!e || !isMouse(e)) throw new Error('That mouse isn’t connected right now. Plug it in or switch it on, then try again.')
     return e.session
   }
 
@@ -841,7 +841,7 @@ export class DeviceManager extends EventEmitter {
 
   async runPeripheral<T>(id: string, job: (s: PeripheralSession) => Promise<T>): Promise<T> {
     const e = this.live.get(id)
-    if (!e || (e.kind !== 'logiperipheral' && e.kind !== 'razerkbd' && e.kind !== 'hidheadset')) throw new Error('That device is not connected right now.')
+    if (!e || (e.kind !== 'logiperipheral' && e.kind !== 'razerkbd' && e.kind !== 'hidheadset')) throw new Error('That device isn’t connected right now. Plug it in or switch it on, then try again.')
     const r = await this.guard(id, () => job(e.session), 'The device is not answering. Is it switched on?')
     e.summary = this.peripheralSummary(id, e.session, e.summary.connection, e.summary.vendor)
     this.changed()
@@ -904,7 +904,7 @@ export class DeviceManager extends EventEmitter {
 
   async runCamera<T>(id: string, job: (s: WebcamSession) => Promise<T>): Promise<T> {
     const c = this.cams.get(id)
-    if (!c) throw new Error('The webcam is not connected.')
+    if (!c) throw new Error('The webcam isn’t connected. Plug it back in, then try again.')
     if (!hasV4l2Ctl() && !this.demo) throw new Error('Install v4l-utils so Hubless can change webcam settings.')
     return job(c.session)
   }

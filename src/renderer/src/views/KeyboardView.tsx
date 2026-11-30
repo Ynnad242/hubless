@@ -11,7 +11,7 @@ import { Select, SelectContent, SelectItem, SelectTrigger, SelectValue } from '@
 import { Slider } from '@/components/ui/slider'
 import { Switch } from '@/components/ui/switch'
 import { KeyMap } from '@/components/KeyMap'
-import { Canvas, Caption, PanelTabs, Row, SidePanel } from '@/components/kit'
+import { Canvas, Caption, Choice, PanelTabs, Row, SidePanel } from '@/components/kit'
 import type { SaveStatus } from '@/hooks/useMouse'
 import { useAnalog } from '@/hooks/useAnalog'
 import { KEY_UP, type KeyRules, type KeyTravelState, nextPoint, stepKey } from '@shared/keytravel'
@@ -132,7 +132,7 @@ function useSelection() {
 function DistanceSlider({ label, value, min, max, step, onChange }: { label: string; value: number; min: number; max: number; step: number; onChange: (v: number) => void }) {
   const v = Math.round(value / step) * step
   return (
-    <div className="space-y-2.5">
+    <div className="space-y-2">
       <div className="flex items-baseline justify-between">
         <span className="text-sm">{label}</span>
         <span className="text-sm font-semibold text-primary tabular-nums">{mm(v, step)}</span>
@@ -156,7 +156,7 @@ function KeyTravel({ rules, liveMm, keyId, label }: { rules: KeyRules; liveMm: n
   const y = (v: number) => top + (Math.min(4, v) / 4) * h
   const ay = y(rules.actuationMm)
   return (
-    <div className="flex items-start gap-6">
+    <div className="flex items-start gap-section">
       <svg viewBox="0 0 120 240" className="h-[240px] w-auto shrink-0" aria-label={`Actuation at ${mm(rules.actuationMm, 0.1)}`}>
         {[0, 1, 2, 3, 4].map((v) => (
           <text key={v} x="36" y={y(v) + 4} textAnchor="end" fontSize="11" fill="currentColor" fillOpacity="0.45">
@@ -217,14 +217,17 @@ function KeyPicker({ value, onPick, extra }: { value?: number; onPick: (code: nu
     [q]
   )
   return (
-    <div className="flex min-h-0 flex-col gap-3">
-      <div className="relative">
-        <Search className="absolute top-1/2 left-2.5 size-4 -translate-y-1/2 text-muted-foreground" />
-        <Input value={q} onChange={(e) => setQ(e.target.value)} placeholder="Search keys" className="h-9 pl-8" />
+    <div className="flex min-h-0 flex-col gap-group">
+      <div className="flex flex-col gap-item">
+        <label htmlFor="key-search" className="text-sm">Find a key</label>
+        <div className="relative">
+          <Search className="absolute top-1/2 left-3 size-4 -translate-y-1/2 text-muted-foreground" />
+          <Input value={q} onChange={(e) => setQ(e.target.value)} id="key-search" type="search" className="h-9 pl-9" />
+        </div>
       </div>
       {extra}
       {groups.map(([g, codes]) => (
-        <div key={g} className="space-y-1.5">
+        <div key={g} className="space-y-2">
           <Caption>{g}</Caption>
           <div className="flex flex-wrap gap-1">
             {codes.map((c) => (
@@ -289,15 +292,15 @@ function Actuation({ kb, id }: { kb: Kb; id: string }) {
             <div className="space-y-4">
               <Caption>Actuation point</Caption>
               <DistanceSlider label="Press depth" value={g.actuationMm} min={0.1} max={4} step={0.1} onChange={(v) => kb.updateSettings({ actuationMm: v })} />
-              <div className="flex flex-wrap gap-1.5">
-                {([['Hair trigger', 0.4], ['Gaming', 1.2], ['Balanced', 2], ['Typing', 2.8]] as const).map(([n, v]) => (
-                  <Button key={n} size="sm" variant={near(g.actuationMm, v) ? 'default' : 'secondary'} className="h-7 rounded-full px-3 text-xs" onClick={() => kb.updateSettings({ actuationMm: v })}>
-                    {n}
-                  </Button>
-                ))}
-              </div>
+              <Choice
+                label="Actuation preset"
+                size="sm"
+                value={([0.4, 1.2, 2, 2.8] as number[]).find((v) => near(g.actuationMm, v)) ?? null}
+                options={([['Hair trigger', 0.4], ['Gaming', 1.2], ['Balanced', 2], ['Typing', 2.8]] as const).map(([n, v]) => ({ value: v as number, label: n }))}
+                onChange={(v) => kb.updateSettings({ actuationMm: v })}
+              />
             </div>
-            <div className="space-y-4 border-t pt-4">
+            <div className="flex flex-col gap-group">
               <Row label="Rapid Trigger" hint="Re-arms a key as soon as it starts rising">
                 <Switch checked={g.rapidTrigger} onCheckedChange={(v) => kb.updateSettings({ rapidTrigger: v })} />
               </Row>
@@ -316,7 +319,7 @@ function Actuation({ kb, id }: { kb: Kb; id: string }) {
                 </>
               )}
             </div>
-            <div className="border-t pt-4">
+            <div className="">
               <Row label="Tachyon mode" hint="Lowest latency. Lighting brightness is limited while it’s on.">
                 <Switch checked={g.tachyon} onCheckedChange={(v) => kb.updateSettings({ tachyon: v })} />
               </Row>
@@ -348,7 +351,7 @@ function Actuation({ kb, id }: { kb: Kb; id: string }) {
                 />
               )}
             </div>
-            <div className="space-y-4 border-t pt-4">
+            <div className="flex flex-col gap-group">
               <Row label="Own Rapid Trigger" hint={rt === undefined ? (g.rapidTrigger ? 'Uses the profile setting' : 'Off, like the profile') : 'On for these keys'}>
                 <Switch
                   checked={rt !== undefined}
@@ -391,7 +394,7 @@ function Actuation({ kb, id }: { kb: Kb; id: string }) {
           </>
         )}
       </SidePanel>
-      <Canvas className="flex-col gap-6 px-6">
+      <Canvas className="flex-col gap-section px-6">
         <KeyMap
           layout={s.layout}
           label={baseLabel(s)}
@@ -519,10 +522,10 @@ function Advanced({ kb }: { kb: Kb }) {
         {key === undefined ? (
           <>
             <p className="text-sm text-muted-foreground">Give a key two jobs. Click a key on the map to add or change one.</p>
-            <div className="space-y-1.5">
+            <div className="space-y-2">
               {s.advanced.length === 0 && <p className="text-sm text-muted-foreground">None yet.</p>}
               {s.advanced.map((a) => (
-                <div key={a.key} className="flex items-center gap-3 rounded-lg bg-surface-2 px-3 py-2.5">
+                <div key={a.key} className="flex items-center gap-3 rounded-lg bg-surface-2 px-3 py-3">
                   <button type="button" className="min-w-0 flex-1 text-left" onClick={() => set(new Set([a.key]))}>
                     <div className="text-sm font-semibold">
                       {name(a.key)} · {KIND_LABEL[a.kind]}
@@ -566,7 +569,7 @@ function Advanced({ kb }: { kb: Kb }) {
             )}
             {kind === 'toggle' && <KeyPicker value={tap} onPick={setTap} />}
             {kind === 'snapTap' && (
-              <Button variant={pickOther ? 'default' : 'secondary'} onClick={() => setPickOther(true)}>
+              <Button variant="secondary" className={pickOther ? 'border border-primary text-primary' : undefined} onClick={() => setPickOther(true)}>
                 {pickOther ? 'Now click the other key on the map…' : 'Choose the paired key'}
               </Button>
             )}
@@ -629,7 +632,7 @@ function Lighting({ kb }: { kb: Kb }) {
   return (
     <>
       <SidePanel title="Lighting">
-        <div className="space-y-3">
+        <div className="flex flex-col gap-group">
           <div className="flex items-baseline justify-between">
             <Caption>Brightness</Caption>
             <span className="text-sm font-semibold tabular-nums">{Math.round((bright / 255) * 100)}%</span>
@@ -646,24 +649,21 @@ function Lighting({ kb }: { kb: Kb }) {
             aria-label="Brightness"
           />
         </div>
-        <div className="space-y-3 border-t pt-4">
+        <div className="flex flex-col gap-group">
           <Caption>Mode</Caption>
-          <div className="grid grid-cols-2 gap-2">
-            <Button variant={!s.lighting.effect ? 'default' : 'secondary'} size="sm" onClick={() => void kb.act({ type: 'lighting', effect: 'static' })}>
-              Your colours
-            </Button>
-            <Button
-              variant={s.lighting.effect ? 'default' : 'secondary'}
-              size="sm"
-              disabled={!s.lighting.effect && !s.lighting.canRestoreEffect}
-              onClick={() => void kb.act({ type: 'lighting', effect: 'original' })}
-            >
-              Animated effect
-            </Button>
-          </div>
+          <Choice
+            label="Lighting mode"
+            columns={2}
+            value={s.lighting.effect ? 'original' : 'static'}
+            options={[
+              { value: 'static', label: 'Your colours' },
+              { value: 'original', label: 'Animated effect', disabled: !s.lighting.effect && !s.lighting.canRestoreEffect }
+            ]}
+            onChange={(v) => void kb.act({ type: 'lighting', effect: v })}
+          />
           {s.lighting.effect && <p className="text-xs text-muted-foreground">An animated effect is running. Painting keys switches to your own colours.</p>}
         </div>
-        <div className="space-y-3 border-t pt-4">
+        <div className="flex flex-col gap-group">
           <Caption>Paint keys</Caption>
           <div className="flex flex-wrap items-center gap-2">
             {SWATCHES.map((c) => (
@@ -705,7 +705,7 @@ function DeviceSettings({ kb, device, photo }: { kb: Kb; device: DeviceSummary; 
   return (
     <>
       <SidePanel title="Device settings">
-        <dl className="space-y-3 text-sm">
+        <dl className="space-y-2 text-sm">
           {[
             ['Model', `Wooting ${device.name}`],
             ['Firmware', s.firmware],
@@ -719,13 +719,13 @@ function DeviceSettings({ kb, device, photo }: { kb: Kb; device: DeviceSummary; 
           ))}
         </dl>
         <FirmwarePanel device={device} />
-        <div className="space-y-2 border-t pt-4">
+        <div className="flex flex-col gap-group">
           <Caption>Profiles</Caption>
           {s.profiles.map((p) => (
             <div key={p.slot} className="flex h-11 items-center gap-2 rounded-lg bg-surface-2 px-3">
               <span className="flex-1 truncate text-sm font-semibold">{p.name}</span>
               {p.slot === s.active ? (
-                <span className="caption text-success">In use</span>
+                <span className="tag text-success">In use</span>
               ) : (
                 <Button size="sm" variant="ghost" onClick={() => void kb.act({ type: 'activate', slot: p.slot }, 'Profile switched')}>
                   Use
@@ -737,9 +737,11 @@ function DeviceSettings({ kb, device, photo }: { kb: Kb; device: DeviceSummary; 
             </div>
           ))}
         </div>
-        <div className="mt-auto space-y-2 border-t pt-4">
-          <Caption>Backup</Caption>
-          <p className="text-xs text-muted-foreground">Hubless saves every keyboard setting before its first change in a session.</p>
+        <div className="mt-auto flex flex-col gap-group">
+          <div>
+            <Caption>Backup</Caption>
+            <p className="text-xs text-muted-foreground">Hubless saves every keyboard setting before its first change in a session.</p>
+          </div>
           <Button variant="secondary" size="sm" className="w-full" onClick={() => setRestore(true)}>
             <RotateCcw className="size-3.5" /> Undo changes since the last backup
           </Button>

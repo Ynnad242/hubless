@@ -31,6 +31,6 @@ export function checkValue(s: DeviceSetting | undefined, value: SettingValue): n
     if (!s.options!.some((o) => o.value === value)) throw new Error('That choice is not available.')
     return value
   }
-  if (value < s.min! || value > s.max!) throw new Error('That value is out of range.')
+  if (value < s.min! || value > s.max!) throw new Error('That value is outside what this device allows.')
   return Math.round(value)
 }

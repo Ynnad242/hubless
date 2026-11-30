@@ -93,7 +93,7 @@ export function CameraView({ device, photo, onBack }: { device: DeviceSummary; p
     if (!c || c.type !== 'int' || c.max - c.min < 2) return null
     used.add(c.name)
     return (
-      <div key={c.name} className="space-y-2.5">
+      <div key={c.name} className="space-y-2">
         <div className="flex items-baseline justify-between">
           <span className={c.inactive || extra?.disabled ? 'text-sm text-muted-foreground' : 'text-sm'}>{label(c.name)}</span>
           <span className="text-sm font-semibold text-primary tabular-nums">{shown(c, c.value)}</span>
@@ -127,7 +127,7 @@ export function CameraView({ device, photo, onBack }: { device: DeviceSummary; p
       return (
         <>
           <SidePanel title="Device settings">
-            <dl className="space-y-3 text-sm">
+            <dl className="space-y-2 text-sm">
               {[
                 ['Model', `${device.vendor} ${device.name}`],
                 ['Connection', device.connection],
@@ -198,14 +198,14 @@ export function CameraView({ device, photo, onBack }: { device: DeviceSummary; p
           </Row>
           {groups.map(([title, items]) =>
             items.some(Boolean) ? (
-              <div key={title} className="space-y-4 border-t pt-4">
+              <div key={title} className="flex flex-col gap-group">
                 <Caption>{title}</Caption>
                 {items}
               </div>
             ) : null
           )}
           {plf?.options && (
-            <div className="space-y-2 border-t pt-4">
+            <div className="flex flex-col gap-group">
               <Caption>Anti-flicker</Caption>
               <Select value={String(plf.value)} onValueChange={(v) => set({ [plf.name]: Number(v) })}>
                 <SelectTrigger className="w-full">
@@ -223,14 +223,14 @@ export function CameraView({ device, photo, onBack }: { device: DeviceSummary; p
             </div>
           )}
           {more.some(Boolean) && (
-            <div className="space-y-4 border-t pt-4">
+            <div className="flex flex-col gap-group">
               <Caption>More</Caption>
               {more}
             </div>
           )}
           <p className="mt-auto text-xs text-muted-foreground">Saved on this PC. Webcams forget their settings when unplugged, so Hubless puts them back.</p>
         </SidePanel>
-        <Canvas className="flex-col gap-3 px-6">
+        <Canvas className="flex-col gap-item px-6">
           {device.demo ? (
             <div className="flex aspect-video w-full max-w-[880px] items-center justify-center rounded-xl border bg-black">
               <p className="max-w-sm px-6 text-center text-sm text-muted-foreground">The live preview shows here with a real webcam. This one is simulated.</p>

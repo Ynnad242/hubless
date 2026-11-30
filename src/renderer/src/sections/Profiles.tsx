@@ -35,7 +35,7 @@ export function Profiles({ mouse, id }: { mouse: MouseCtl; id: string }) {
     <>
       <SidePanel title="Onboard profiles">
         <p className="text-sm text-muted-foreground">Five complete setups stored inside the mouse. Profiles that are on are included when you cycle with a button.</p>
-        <div className="space-y-1.5">
+        <div className="space-y-2">
           {state.profiles.map((q, k) => {
             const inUse = q.sector === state.activeSector
             return (
@@ -53,7 +53,7 @@ export function Profiles({ mouse, id }: { mouse: MouseCtl; id: string }) {
                 <span className="size-2.5 shrink-0 rounded-full" style={{ background: STAGE_COLORS[k], opacity: q.enabled ? 1 : 0.3 }} />
                 <span className={cn('flex-1 truncate text-sm font-semibold', !q.enabled && 'text-muted-foreground')}>{name(k)}</span>
                 {inUse ? (
-                  <span className="caption text-success">In use</span>
+                  <span className="tag text-success">In use</span>
                 ) : (
                   <Switch
                     checked={q.enabled}
@@ -66,7 +66,7 @@ export function Profiles({ mouse, id }: { mouse: MouseCtl; id: string }) {
             )
           })}
         </div>
-        <div className="mt-auto space-y-2 border-t pt-4">
+        <div className="mt-auto flex flex-col gap-group">
           <Caption>Share</Caption>
           <div className="grid grid-cols-2 gap-2">
             <Button variant="secondary" size="sm" onClick={() => void api.exportProfile(id, p.sector)}>
@@ -79,7 +79,7 @@ export function Profiles({ mouse, id }: { mouse: MouseCtl; id: string }) {
         </div>
       </SidePanel>
 
-      <Canvas className="items-start pt-14">
+      <Canvas className="items-start pt-12">
         <div className="w-full max-w-xl space-y-8">
           <div className="flex items-start justify-between gap-4">
             <div>
@@ -101,11 +101,11 @@ export function Profiles({ mouse, id }: { mouse: MouseCtl; id: string }) {
             </div>
           </div>
 
-          <div className="grid grid-cols-2 gap-3">
+          <div className="grid grid-cols-2 gap-group">
             <Stat label="DPI stages">
-              <div className="flex flex-wrap gap-1.5">
+              <div className="flex flex-wrap gap-2">
                 {p.stages.filter((s) => s.x > 0).map((s, k) => (
-                  <span key={k} className="flex items-center gap-1.5 rounded-md bg-surface-2 px-2 py-1 text-sm font-semibold tabular-nums">
+                  <span key={k} className="flex items-center gap-2 rounded-md bg-surface-2 px-2 py-1 text-sm font-semibold tabular-nums">
                     <span className="size-2 rounded-full" style={{ background: STAGE_COLORS[k] }} />
                     {s.x}
                   </span>
@@ -117,7 +117,7 @@ export function Profiles({ mouse, id }: { mouse: MouseCtl; id: string }) {
             </Stat>
             {p.hits && (
               <Stat label="HITS triggers">
-                <div className="space-y-0.5 text-sm">
+                <div className="space-y-1 text-sm">
                   {p.hits.map((h, k) => (
                     <div key={k} className="flex justify-between gap-3">
                       <span className="text-muted-foreground">{k ? 'Right' : 'Left'}</span>
@@ -130,7 +130,7 @@ export function Profiles({ mouse, id }: { mouse: MouseCtl; id: string }) {
               </Stat>
             )}
             <Stat label="Buttons">
-              <div className="space-y-0.5 text-sm">
+              <div className="space-y-1 text-sm">
                 {p.buttons.slice(0, Math.min(5, state.onboard?.buttons ?? 5)).map((b, k) => (
                   <div key={k} className="flex justify-between gap-3">
                     <span className="text-muted-foreground">{BUTTON_NAMES[k]}</span>
@@ -141,7 +141,7 @@ export function Profiles({ mouse, id }: { mouse: MouseCtl; id: string }) {
             </Stat>
           </div>
 
-          <div className="flex flex-wrap items-center gap-2 border-t pt-5">
+          <div className="flex flex-wrap items-center gap-2">
             <span className="text-sm text-muted-foreground">Copy settings from</span>
             <Select value="" onValueChange={(v) => act(() => api.replaceProfile(id, p.sector, { fromSector: Number(v) }), 'Settings copied')}>
               <SelectTrigger size="sm" className="w-40">

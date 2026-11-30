@@ -36,7 +36,7 @@ export function Settings({ mouse, device, photo }: { mouse: MouseCtl; device: De
   return (
     <>
       <SidePanel title="Device settings">
-        <dl className="space-y-3">
+        <dl className="space-y-2">
           {details.map(([k, v]) => (
             <div key={k} className="flex justify-between gap-4 text-sm">
               <dt className="text-muted-foreground">{k}</dt>
@@ -45,9 +45,11 @@ export function Settings({ mouse, device, photo }: { mouse: MouseCtl; device: De
           ))}
         </dl>
         <FirmwarePanel device={device} />
-        <div className="space-y-2 border-t pt-4">
-          <Caption>Backups</Caption>
-          <p className="text-xs text-muted-foreground">The whole mouse memory is saved before the first change of every session.</p>
+        <div className="flex flex-col gap-group">
+          <div>
+            <Caption>Backups</Caption>
+            <p className="text-xs text-muted-foreground">The whole mouse memory is saved before the first change of every session.</p>
+          </div>
           <div className="grid gap-2">
             <Button variant="secondary" size="sm" className="justify-start" onClick={() => api.backup(device.id).then(() => toast.success('Backup saved'), (e) => toast.error(e.message))}>
               <HardDriveDownload className="size-4" /> Back up now
@@ -60,17 +62,19 @@ export function Settings({ mouse, device, photo }: { mouse: MouseCtl; device: De
             </Button>
           </div>
         </div>
-        <div className="space-y-2 border-t pt-4">
-          <Caption>Help improve support</Caption>
-          <p className="text-xs text-muted-foreground">
-            {device.verified ? 'Something not working right?' : 'Hubless hasn’t been tested on this model yet.'} Copy a report of what the mouse told Hubless and
-            paste it into a GitHub issue. Copying it changes nothing on the mouse.
-          </p>
+        <div className="flex flex-col gap-group">
+          <div>
+            <Caption>Help improve support</Caption>
+            <p className="text-xs text-muted-foreground">
+              {device.verified ? 'Something not working right?' : 'Hubless hasn’t been tested on this model yet.'} Copy a report of what the mouse told Hubless and
+              paste it into a GitHub issue. Copying it changes nothing on the mouse.
+            </p>
+          </div>
           <Button variant="secondary" size="sm" className="justify-start" onClick={() => copyDeviceReport(device.id)}>
             <ClipboardCopy className="size-4" /> Copy device report
           </Button>
         </div>
-        {state.features.length > 0 && <div className="mt-auto border-t pt-4">
+        {state.features.length > 0 && <div className="mt-auto">
           <button type="button" className="text-xs text-muted-foreground hover:text-foreground" onClick={() => setFeatures((f) => !f)}>
             {features ? 'Hide' : 'Show'} HID++ feature table
           </button>
@@ -87,7 +91,7 @@ export function Settings({ mouse, device, photo }: { mouse: MouseCtl; device: De
         </div>}
       </SidePanel>
 
-      <Canvas className="flex-col gap-6">
+      <Canvas className="flex-col gap-section">
         <div className="flex h-[360px] items-center justify-center">
           {photo ? <img src={photo} alt={`${device.vendor} ${device.name}`} draggable={false} className="max-h-full max-w-[420px] object-contain" /> : <MouseArt />}
         </div>
@@ -118,7 +122,7 @@ export function Settings({ mouse, device, photo }: { mouse: MouseCtl; device: De
               <button
                 key={b.path}
                 type="button"
-                className="flex w-full items-center justify-between rounded-md px-3 py-2.5 text-left text-sm hover:bg-surface-2"
+                className="flex w-full items-center justify-between rounded-md px-3 py-3 text-left text-sm hover:bg-surface-2"
                 onClick={() => {
                   setBackups(null)
                   void act(() => api.restoreBackup(device.id, b.path), 'Backup restored')

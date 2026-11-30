@@ -34,7 +34,8 @@ export function SettingsDialog({ open, onOpenChange, update, onAbout }: { open: 
             <DialogDescription>Device settings are stored in your devices. These only change how the app behaves.</DialogDescription>
           </DialogHeader>
           {s && (
-            <div className="space-y-5 pt-2">
+            <div className="flex flex-col gap-group">
+              <Caption>General</Caption>
               <Row label="Keep running in the tray" hint="Closing the window leaves Hubless in the tray, so it can warn you about low batteries">
                 <Switch checked={s.runInTray} onCheckedChange={(v) => set({ runInTray: v })} />
               </Row>
@@ -59,7 +60,7 @@ export function SettingsDialog({ open, onOpenChange, update, onAbout }: { open: 
           )}
 
           {s && (
-            <div className="space-y-3 border-t pt-4">
+            <div className="flex flex-col gap-group">
               <div className="flex items-baseline justify-between">
                 <Caption>Updates</Caption>
                 {version && <span className="text-xs tabular-nums text-muted-foreground">Version {version}</span>}
@@ -67,7 +68,7 @@ export function SettingsDialog({ open, onOpenChange, update, onAbout }: { open: 
               <Row label="Update automatically" hint="Every time Hubless starts it looks for a new version and installs it, then opens as usual">
                 <Switch checked={s.autoUpdate} onCheckedChange={(v) => set({ autoUpdate: v })} disabled={update.state === 'unsupported'} />
               </Row>
-              <div className="flex items-center gap-3">
+              <div className="flex items-center gap-group">
                 <p className="flex-1 text-xs text-muted-foreground">{updateText(update)}</p>
                 {update.state === 'ready' || update.state === 'installing' ? (
                   <Button size="sm" disabled={update.state === 'installing'} onClick={() => void api.installUpdate()}>
@@ -92,9 +93,9 @@ export function SettingsDialog({ open, onOpenChange, update, onAbout }: { open: 
             </div>
           )}
 
-          <div className="space-y-3 border-t pt-4">
+          <div className="flex flex-col gap-group">
             <Caption>Device access</Caption>
-            <div className="flex items-center gap-3">
+            <div className="flex items-center gap-group">
               <p className="flex-1 text-xs text-muted-foreground">If a plugged-in device doesn’t show up, let Hubless talk to it. You’ll be asked for your password once.</p>
               <Button
                 variant="secondary"
@@ -109,13 +110,15 @@ export function SettingsDialog({ open, onOpenChange, update, onAbout }: { open: 
             </div>
           </div>
 
-          <div className="space-y-3 border-t pt-4">
-            <Caption>Your data</Caption>
-            <p className="text-xs leading-relaxed text-muted-foreground">
-              Hubless has no accounts, analytics or telemetry and never sends your data anywhere; it only asks GitHub for new versions. What it keeps (settings,
-              devices seen before, your photos and device backups) stays in your home folder.
-            </p>
-            <div className="flex flex-wrap gap-2">
+          <div className="flex flex-col gap-group">
+            <div>
+              <Caption>Your data</Caption>
+              <p className="text-xs leading-relaxed text-muted-foreground">
+                Hubless has no accounts, analytics or telemetry and never sends your data anywhere; it only asks GitHub for new versions. What it keeps (settings,
+                devices seen before, your photos and device backups) stays in your home folder.
+              </p>
+            </div>
+            <div className="flex flex-wrap gap-item">
               <Button variant="secondary" size="sm" onClick={() => void show('privacy')}>
                 <FileText className="size-4" /> Privacy
               </Button>
@@ -124,7 +127,7 @@ export function SettingsDialog({ open, onOpenChange, update, onAbout }: { open: 
               </Button>
             </div>
           </div>
-          <div className="flex items-center justify-between border-t pt-4">
+          <div className="flex items-center justify-between">
             <span className="text-xs text-muted-foreground">Free and open source</span>
             <Button variant="ghost" size="sm" onClick={onAbout}>
               <Info className="size-4" /> About Hubless
@@ -196,7 +199,7 @@ export function AboutDialog({ open, onOpenChange }: { open: boolean; onOpenChang
               One app for your gaming mice, keyboards and headsets on Linux. Settings are stored in your devices, so nothing has to keep running.
             </DialogDescription>
           </DialogHeader>
-          <div className="space-y-3 text-sm text-muted-foreground">
+          <div className="space-y-2 text-sm text-muted-foreground">
             <p>Free and open source under the {info?.license ?? 'MIT'} license. No accounts, analytics or telemetry.</p>
             <p>
               Not affiliated with or endorsed by Logitech, Razer, Wooting, Fractal Design, Endgame Gear, WLmouse or any other manufacturer. Product
