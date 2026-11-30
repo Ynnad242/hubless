@@ -82,13 +82,23 @@ Panel {
     anchors.fill: parent
     bar: root.bar
     text: root.main ? Model.glyph(root.main.kind) : Model.glyph("mouse")
-    labelText: root.main && root.setting("showPercent", true) ? root.main.battery + "%" : ""
+    labelText: root.main && root.setting("showPercent", true) && !vertical ? root.main.battery + "%" : ""
+    // The percentage gets room of its own on top of the icon's slot, so the gaps to the neighbours stay
+    // the same as between any two icons.
+    slotSize: Style.bar.iconSlot + (labelText !== "" ? Math.ceil(labelMetrics.advanceWidth) + Style.space(4) : 0)
     opacity: root.running ? 1.0 : 0.55
     foreground: root.low ? root.urgent : root.barForeground
     onPressed: function(buttonCode) {
       if (buttonCode === Qt.RightButton) root.openHubless()
       else root.toggle()
     }
+  }
+
+  TextMetrics {
+    id: labelMetrics
+    font.family: root.fontFamily
+    font.pixelSize: Style.bar.iconFont
+    text: button.labelText
   }
 
   KeyboardPanel {

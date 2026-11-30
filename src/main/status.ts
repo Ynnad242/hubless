@@ -1,7 +1,7 @@
 // A small status file for desktop bars and widgets (the Omarchy bar widget, waybar, Rainmeter, ...): the Hubless
 // version and the connected devices with their battery. Written only while Hubless runs; removed when it quits.
 // Nothing in it identifies a device beyond its model name (no serial numbers).
-import { mkdirSync, renameSync, rmSync, writeFileSync } from 'node:fs'
+import { mkdirSync, readFileSync, renameSync, rmSync, writeFileSync } from 'node:fs'
 import { tmpdir } from 'node:os'
 import { join } from 'node:path'
 import type { AppSnapshot, DeviceKind } from '@shared/types'
@@ -93,13 +93,17 @@ export class StatusFile {
     }
   }
 
+  /** Removes the file, but only one this copy wrote: a second launch that hands over to the running copy, or an old
+   * copy exiting after the restarted one has started writing, must not take the running copy's file away. */
   remove() {
     if (this.timer) clearInterval(this.timer)
     this.timer = null
+    if (!this.current) return
     try {
+      if (JSON.parse(readFileSync(this.path, 'utf8')).pid !== this.current.pid) return
       rmSync(this.path, { force: true })
     } catch {
-      /* already gone */
+      /* already gone, or not ours to judge */
     }
   }
 }

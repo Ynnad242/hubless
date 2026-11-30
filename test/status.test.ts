@@ -55,4 +55,21 @@ describe('status file', () => {
     f.remove()
     expect(existsSync(path)).toBe(false)
   })
+
+  it("leaves another copy's file alone", () => {
+    const path = join(mkdtempSync(join(tmpdir(), 'hubless-status-')), 'hubless', 'status.json')
+    const running = new StatusFile(path)
+    running.update(buildStatus(snap([]), '0.21.1', null, 1000, 111))
+    // a second launch that hands over to the running copy never writes, so it removes nothing
+    new StatusFile(path).remove()
+    expect(existsSync(path)).toBe(true)
+    // an old copy exiting after the restarted one wrote leaves the new file in place
+    const old = new StatusFile(path)
+    old.update(buildStatus(snap([dev({ name: 'A' })]), '0.21.0', null, 1000, 222))
+    running.update(buildStatus(snap([dev({ name: 'B' })]), '0.21.1', null, 1000, 111))
+    old.remove()
+    expect(JSON.parse(readFileSync(path, 'utf8')).pid).toBe(111)
+    running.remove()
+    expect(existsSync(path)).toBe(false)
+  })
 })
