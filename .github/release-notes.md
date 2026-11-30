@@ -1,21 +1,19 @@
-## What's new in 0.21.1
+## What's new in 0.22.0
 
-A cleanup of how every page looks and reads:
+Your batteries at a glance, without opening Hubless:
 
-- **Tidier layout.** Spacing follows one scale, and groups of settings are set apart by space instead of lines.
-  The device name lines up with the settings panel, and the logo with the device cards.
-- **Clearer headings.** Group headings are plain sentence case instead of small spaced-out capitals, so it's easier
-  to see what belongs together.
-- **Blue means "do this".** Solid blue is now only on the main action (Update firmware, Use profile). Selected
-  options are outlined instead, so they no longer look like buttons waiting to be pressed.
-- **Quicker choices.** Short choices like lighting effects and sidetone levels are shown as options you can see
-  at once, instead of hidden in a menu.
-- **Labelled fields.** Search boxes and code boxes have a label above them instead of grey text inside.
-- **Better errors.** A wrong code or an out-of-range DPI is explained right under the field, and device errors say
-  what to try next.
-- Fixed the equalizer's frequency labels spilling out of their card, and an empty Firmware heading on some devices.
+- **In the tray.** Hover over Hubless's tray icon, or open its menu, to see the Hubless version and the battery of
+  every connected device. Works on any desktop with a tray, as long as Hubless is running (also when it's closed to
+  the tray).
+- **In the Omarchy bar.** A bar widget shows your wireless mouse's battery next to a mouse icon, red at 15% or less.
+  Click it for the Hubless version and every device with its battery; right-click to open Hubless. To add it, see
+  [Battery in your bar](https://github.com/Ynnad242/hubless#battery-in-your-bar).
+- **In other bars.** Waybar, polybar and the like can read a small status file Hubless keeps while it runs, with each
+  device's name, connection and battery. It has no serial numbers, only you can read it, and it's gone when Hubless
+  quits. The README has a ready-made waybar example.
 
-0.21.0 added webcams, Logitech G headsets and keyboards, 61 Razer keyboards, and SteelSeries and HyperX headsets.
+0.21.1 cleaned up how every page looks; 0.21.0 added webcams, Logitech G headsets and keyboards, Razer keyboards,
+and SteelSeries and HyperX headsets.
 
 Full list: [supported devices](https://github.com/Ynnad242/hubless/blob/main/DEVICES.md). Installed 0.18.0 or later?
 This update installs itself the next time you open Hubless.

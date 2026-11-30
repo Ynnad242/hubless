@@ -389,3 +389,13 @@ test/manager.test.ts covers it.
   column). Solid primary only for main actions; selections are outlined or tinted.
 - caption utility is now a 14px semibold sentence-case heading; tag utility for small inline labels.
 - Inline errors for pasted codes and typed DPI; device error messages say what to do next.
+
+## v0.22.0 (2026-11-30): battery in the bar
+- src/main/status.ts writes $XDG_RUNTIME_DIR/hubless/status.json (userData elsewhere): version, waiting update,
+  ready/asleep devices (battery ones first, then mouse < keyboard < headset). Atomic tmp+rename, 0600, written on
+  change plus a 30 s heartbeat (updatedAt); readers treat > 90 s old as not running. Removed on exit only by the
+  copy whose pid is in it (a second launch handing over must not delete it).
+- Tray: menu header "Hubless <version>[ · X ready]", tooltip lists every battery (127-char cap for Windows).
+- integrations/omarchy/ynnad.hubless: Quickshell bar widget + panel. BarIconButton gives one icon slot, so the
+  widget sets slotSize = iconSlot + label width + space(4). Omarchy caches plugin QML: after editing Panel.qml,
+  `omarchy restart shell` (toggling the plugin reuses the old component).
