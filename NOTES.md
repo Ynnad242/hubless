@@ -380,3 +380,12 @@ test/manager.test.ts covers it.
 - Logitech headsets on interface 3 under other usage pages (G535: 0x000C) are now found too (046d:0Axx, interface 3).
 - No headset photos yet: SteelSeries' CDN rate-limits and its Nova 7 shots have opaque backgrounds; hyperx.com blocks
   scripted fetches.
+
+## v0.21.1 (2026-11-30): UI pass
+- One 4px spacing scale with three grouping steps (item 8, group 16, section 32 as Tailwind tokens gap-item /
+  gap-group / gap-section in index.css); divider lines between groups removed. Padding follows text size.
+- kit.tsx: Group, Field, Choice (radio group for a few short options; cards for richer options).
+- Header columns match the body (Shell: back button over the rail, name over the panel; home header in the card
+  column). Solid primary only for main actions; selections are outlined or tinted.
+- caption utility is now a 14px semibold sentence-case heading; tag utility for small inline labels.
+- Inline errors for pasted codes and typed DPI; device error messages say what to do next.
