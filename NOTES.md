@@ -399,3 +399,13 @@ test/manager.test.ts covers it.
 - integrations/omarchy/ynnad.hubless: Quickshell bar widget + panel. BarIconButton gives one icon slot, so the
   widget sets slotSize = iconSlot + label width + space(4). Omarchy caches plugin QML: after editing Panel.qml,
   `omarchy restart shell` (toggling the plugin reuses the old component).
+
+## v0.23.0 (2026-12-01): bar widget switch
+- src/main/barwidget.ts: widget shipped as extraResource omarchy/ynnad.hubless. Available when `omarchy-shell shell
+  listPlugins` answers. On: copy to ~/.config/omarchy/plugins, `shell rescanPlugins`, then poll listPlugins until the
+  id appears (scan is async; enablePlugin right after answers "unknown"), `shell enablePlugin id <placement>`:
+  before omarchy.agents only if the id was never known, else {} so Omarchy keeps the user's spot. Off:
+  `shell setPluginEnabled id false`. At start an installed copy (manifest id matches) is refreshed if files differ.
+- Dependabot #1 (minimatch >=7 <11.0.1): overrides {"app-builder-lib": {"minimatch@>=7.0.0 <11.0.1": "^11.0.1"}}.
+  A plain parent override also hit dir-compare's minimatch@3 (incompatible); range key avoids it. Needed rm -rf
+  node_modules + reinstall from the committed lock for npm to settle.
