@@ -157,5 +157,10 @@
   "desktopName": "io.github.hubless.Hubless.desktop",
   "author": {
     "name": "Hubless contributors"
+  },
+  "overrides": {
+    "app-builder-lib": {
+      "minimatch@>=7.0.0 <11.0.1": "^11.0.1"
+    }
   }
 }
