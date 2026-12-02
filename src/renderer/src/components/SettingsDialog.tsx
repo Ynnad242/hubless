@@ -1,7 +1,7 @@
 import { useEffect, useState } from 'react'
 import { ExternalLink, FileText, Info, RefreshCw, Scale, ShieldCheck, Trash2 } from 'lucide-react'
 import { toast } from 'sonner'
-import type { AppSettings, UpdateStatus } from '@shared/types'
+import type { AppSettings, BarWidgetState, UpdateStatus } from '@shared/types'
 import { cn } from '@/lib/utils'
 import { Button } from '@/components/ui/button'
 import { Dialog, DialogContent, DialogDescription, DialogFooter, DialogHeader, DialogTitle } from '@/components/ui/dialog'
@@ -16,14 +16,28 @@ export function SettingsDialog({ open, onOpenChange, update, onAbout }: { open: 
   const [doc, setDoc] = useState<{ name: Doc; text: string } | null>(null)
   const [confirmDelete, setConfirmDelete] = useState(false)
   const [version, setVersion] = useState('')
+  const [bar, setBar] = useState<BarWidgetState | null>(null)
+  const [barBusy, setBarBusy] = useState(false)
   const api = window.hubless
   useEffect(() => {
     if (!open) return
     void api.appSettings().then(setS)
     void api.appInfo().then((i) => setVersion(i.version))
+    void api.barWidget().then(setBar, () => setBar(null))
   }, [open]) // eslint-disable-line react-hooks/exhaustive-deps
   const set = async (patch: Partial<AppSettings>) => setS(await api.setAppSettings(patch))
   const show = (name: Doc) => openDocument(name, setDoc)
+  const setBarWidget = async (on: boolean) => {
+    setBarBusy(true)
+    try {
+      setBar(await api.setBarWidget(on))
+      if (on) toast.success('Hubless is in your bar. Click it to see every device, right-click to open Hubless.')
+    } catch (e) {
+      toast.error((e as Error).message)
+    } finally {
+      setBarBusy(false)
+    }
+  }
 
   return (
     <>
@@ -42,6 +56,11 @@ export function SettingsDialog({ open, onOpenChange, update, onAbout }: { open: 
               <Row label="Start when you log in" hint="Starts quietly in the tray">
                 <Switch checked={s.startOnLogin} onCheckedChange={(v) => set({ startOnLogin: v })} />
               </Row>
+              {bar?.available && (
+                <Row label="Show in the Omarchy bar" hint="Your wireless mouse’s battery next to the other icons in your bar while Hubless runs, also from the tray">
+                  <Switch checked={bar.on} disabled={barBusy} onCheckedChange={(v) => void setBarWidget(v)} aria-label="Show in the Omarchy bar" />
+                </Row>
+              )}
               <Row label="Low battery warning" hint="A notification when a wireless device runs low">
                 <Select value={String(s.lowBattery)} onValueChange={(v) => set({ lowBattery: Number(v) })}>
                   <SelectTrigger size="sm" className="w-28" aria-label="Low battery warning">

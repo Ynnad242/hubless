@@ -87,7 +87,8 @@ While Hubless runs (also when it's closed to the tray), its tray icon shows the 
 battery when you hover over it or open its menu. That works on any desktop with a tray.
 
 **Omarchy:** a bar widget shows your wireless mouse's battery next to a mouse icon; click it for the Hubless version
-and every connected device with its battery, right-click to open Hubless. To add it:
+and every connected device with its battery, right-click to open Hubless. To add it, turn on **Show in the Omarchy
+bar** in Hubless's Settings (the switch only appears on Omarchy). Or by hand:
 
 ```bash
 cp -r integrations/omarchy/ynnad.hubless ~/.config/omarchy/plugins/

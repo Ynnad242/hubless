@@ -10,6 +10,7 @@ import { handleSignals, relaunch, watchForUpgrade } from './lifecycle'
 import { Updater } from './updater'
 import * as firmware from './firmware'
 import { StatusFile, buildStatus, statusPath } from './status'
+import { barWidgetState, refreshInstalledWidget, setBarWidget } from './barwidget'
 
 const demo = process.argv.includes('--demo') || process.env.HUBLESS_DEMO === '1'
 /** Dev-only screenshot mode; ignored by the installed app. */
@@ -297,6 +298,8 @@ const api: Omit<HublessApi, 'onChange' | 'onButtons' | 'onDepth' | 'onUpdate' | 
       return s.state
     }),
   appSettings: async () => loadSettings(),
+  barWidget: () => barWidgetState(),
+  setBarWidget: (on) => setBarWidget(on === true),
   updateStatus: async () => updater.status,
   checkForUpdates: () => updater.check(),
   installUpdate: async () => updater.install(),
@@ -390,7 +393,10 @@ app.whenReady().then(() => {
   session.defaultSession.setPermissionCheckHandler((wc, perm, _origin, details) => perm === 'media' && ownPage(wc) && (details as { mediaType?: string }).mediaType !== 'audio')
   if (app.isPackaged) Menu.setApplicationMenu(null) // drops the default DevTools / reload shortcuts
   createWindow()
-  if (!demo && !SHOTS) tray.ensure()
+  if (!demo && !SHOTS) {
+    tray.ensure()
+    refreshInstalledWidget()
+  }
   manager.start()
   if (SHOTS) void screenshots(SHOTS)
   else {
@@ -414,6 +420,11 @@ async function screenshots(dir: string) {
   const shot = async (name: string) => writeFileSync(`${dir}/${name}.png`, (await w.webContents.capturePage()).toPNG())
   await wait(2500)
   await shot('0-home')
+  await js(`document.querySelector('[aria-label="Settings"]')?.click()`)
+  await wait(1200)
+  await shot('0-settings')
+  await js(`document.dispatchEvent(new KeyboardEvent('keydown', { key: 'Escape', bubbles: true }))`)
+  await wait(400)
   for (const d of manager.snapshot().devices.filter((x) => x.capabilities.length && x.status !== 'inactive')) {
     await js(`window.__open(${JSON.stringify(d.id)})`)
     await wait(1800)

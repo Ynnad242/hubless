@@ -20,6 +20,7 @@ Everything stays in your home folder:
 | Downloaded updates waiting to be installed | `~/.cache/hubless-updater/` | Install the next version |
 | Start-on-login entry (only if you turn it on) | `~/.config/autostart/io.github.hubless.Hubless.desktop` | Start in the tray when you log in |
 | Version and connected devices' names, connection and battery, while Hubless runs | `$XDG_RUNTIME_DIR/hubless/status.json` (in memory, readable only by you, removed when Hubless quits) | Lets a desktop bar widget show your battery |
+| The Omarchy bar widget, only if you turn on "Show in the Omarchy bar" | `~/.config/omarchy/plugins/ynnad.hubless/` (the widget's code; your bar layout in Omarchy's `shell.json`) | Puts your battery in the Omarchy bar. Turning the switch off takes it off the bar; `omarchy plugin remove ynnad.hubless` deletes it |
 
 Your device settings themselves (DPI, buttons, lighting, EQ, …) are written into the devices' own memory, not to
 your computer. Webcams are the exception: they have no memory for settings, so those are kept in `webcams.json`.

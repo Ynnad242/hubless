@@ -8,7 +8,8 @@ It reads `$XDG_RUNTIME_DIR/hubless/status.json`, which Hubless 0.22.0 and later 
 is closed to the tray). It never talks to your devices itself. When Hubless isn't running the icon is dimmed and the
 panel says so.
 
-Install:
+Install: turn on **Show in the Omarchy bar** in Hubless's Settings (0.23.0 and later), which also keeps the widget
+up to date when Hubless updates. Or by hand:
 
 ```bash
 cp -r ynnad.hubless ~/.config/omarchy/plugins/

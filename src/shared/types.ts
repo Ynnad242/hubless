@@ -343,6 +343,9 @@ export interface HublessApi {
   forgetDevice(id: string): Promise<void>
   appSettings(): Promise<AppSettings>
   setAppSettings(patch: Partial<AppSettings>): Promise<AppSettings>
+  /** whether the Omarchy bar widget can be added here, and whether it is on the bar */
+  barWidget(): Promise<BarWidgetState>
+  setBarWidget(on: boolean): Promise<BarWidgetState>
   keyboardState(id: string): Promise<KeyboardState>
   keyboardAction(id: string, action: KeyboardAction): Promise<KeyboardState>
   /** live travel of every key, rows × columns, 0..255 over 0..4 mm */
@@ -401,6 +404,13 @@ export interface AppSettings {
   lowBattery: number
   /** look for a new release on GitHub at start (and every few hours) and download it in the background */
   autoUpdate: boolean
+}
+
+/** The Hubless widget in the Omarchy bar. */
+export interface BarWidgetState {
+  /** Omarchy's shell is running, so the widget can be added */
+  available: boolean
+  on: boolean
 }
 
 /** Where the app's self-update stands. */

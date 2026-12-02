@@ -8,7 +8,7 @@ const call =
 
 const methods = [
   'snapshot', 'mouseState', 'saveProfile', 'previewHits', 'watchDepth', 'activateProfile', 'setProfileEnabled', 'replaceProfile',
-  'backup', 'listBackups', 'restoreBackup', 'openBackupsFolder', 'exportProfile', 'importProfile', 'grantAccess', 'forgetDevice', 'appSettings', 'setAppSettings',
+  'backup', 'listBackups', 'restoreBackup', 'openBackupsFolder', 'exportProfile', 'importProfile', 'grantAccess', 'forgetDevice', 'appSettings', 'setAppSettings', 'barWidget', 'setBarWidget',
   'deviceImages', 'chooseDeviceImage', 'clearDeviceImage', 'appInfo', 'readDocument', 'deleteAllData', 'updateStatus', 'checkForUpdates', 'installUpdate', 'deferUpdate', 'copyDeviceReport',
   'keyboardState', 'keyboardAction', 'keyboardAnalog', 'headsetState', 'setHeadset', 'peripheralState', 'setPeripheral', 'cameraState', 'setCamera', 'setCameraKeep', 'resetCamera',
   'firmwareStatus', 'installFirmware', 'openWootility', 'reconnectDevice'

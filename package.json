@@ -117,6 +117,10 @@
       {
         "from": "THIRD_PARTY_NOTICES.md",
         "to": "docs/THIRD_PARTY_NOTICES.md"
+      },
+      {
+        "from": "integrations/omarchy/ynnad.hubless",
+        "to": "omarchy/ynnad.hubless"
       }
     ],
     "deb": {
